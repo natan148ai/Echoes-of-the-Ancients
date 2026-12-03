@@ -87,3 +87,10 @@ Assumptions and measurements, as CLAUDE.md asks.
 - Tests use `__game.skipTo('bridge' | 'finale')` to jump the story ahead.
 - Not tested with people: "a new player takes the lantern within 10 s" needs a real playtest. Automated check: the lantern,
   prompt and objective are on screen at the first frame in all sizes, and one Enter takes it.
+
+## 2.2 (first gust, crate)
+- Exposed ground: the lane east of the yard, the alley, and the bridge deck. Everything else is sheltered.
+- The crate sits on the north (upwind) edge of the lane; the strip just south of it is out of the wind.
+- The first warning starts 2.0 s after the lantern is taken. A player who walks straight on is then 3 m short of the crate,
+  with 1.25 s of warning: enough to stop behind it. Walking on through the gust → blown back to the last shelter passed.
+- Not tested with people: "a new player finds the crate without explanation" needs a playtest.

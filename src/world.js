@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BRIDGE, NICHES, PAVILION, HOUSE, GROUND_Y } from './layout.js';
+import { BRIDGE, NICHES, PAVILION, HOUSE, GROUND_Y, CRATE } from './layout.js';
 
 // Grey "sad" palette from CLAUDE.md. Blocks only until stage 4.
 export const GREY = { light: 0xc9ced4, mid: 0x8c939c, dark: 0x5e6670, deep: 0x3f4a57, night: 0x2b313a };
@@ -38,6 +38,9 @@ export function buildWorld(scene) {
     [-40, -31, 3, 9.2], [-40, -17.5, -6, 3],
   ]) scene.add(slab(x0, x1, z0, z1, Y, H, GREY.mid));
   // Lane wall north of the lane at 18.5, alley walls: covered by the blocks above.
+
+  // Crate in the lane.
+  scene.add(slab(CRATE.x - CRATE.half, CRATE.x + CRATE.half, CRATE.z0, CRATE.z1, Y, 1.2, GREY.light));
 
   // Pavilion (keeper's booth) and the study house.
   scene.add(box(2.2, 2.4, 2.2, GREY.mid, PAVILION.x, 2.2, PAVILION.z));

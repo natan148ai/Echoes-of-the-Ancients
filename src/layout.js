@@ -12,6 +12,9 @@ export const TAM_START = { x: -35.5, z: 20 };
 export const LANTERN = { x: -34.3, z: 20.5 };
 
 const rect = (x0, x1, z0, z1, name) => ({ x0, x1, z0, z1, name });
+// The crate on the upwind (north) edge of the lane: its south side is out of the wind.
+export const CRATE = { x: -26, z0: 18.5, z1: 19.7, half: 0.6 };
+export const FIRST_WARNING_AFTER = 2.0; // s after taking the lantern; a walking Tam is then just short of the crate
 // Walking surfaces (outer edges are walls; Tam keeps his radius inside the union).
 export const AREAS = [
   rect(-38, -31, 16, 24, 'yard'),
@@ -30,6 +33,7 @@ export const SOLIDS = [
   rect(-16.6, -14.4, -2.7, -0.5, 'pavilion'),
   rect(15.2, 19.2, -3.0, 1.0, 'house'),
   rect(LEVER.x - 0.2, LEVER.x + 0.2, LEVER.z - 0.2, LEVER.z + 0.2, 'lever'),
+  rect(CRATE.x - CRATE.half, CRATE.x + CRATE.half, CRATE.z0, CRATE.z1, 'crate'),
 ];
 
 // Where the gust can reach you. Everywhere else is sheltered.

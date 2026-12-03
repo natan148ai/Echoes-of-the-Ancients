@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { createCamera } from './camera.js';
-import { ZONES, zoneFor, LANTERN, BRIDGE, LEVER } from './layout.js';
+import { ZONES, zoneFor, LANTERN, BRIDGE, LEVER, CRATE, FIRST_WARNING_AFTER } from './layout.js';
 import { buildWorld, mat, GREY, WARM } from './world.js';
 import { createBridge } from './bridge.js';
 import { createPerf } from './perf.js';
 import { input } from './input.js';
 import { createTam } from './tam.js';
-import { createWind } from './wind.js';
+import { createWind, shelters } from './wind.js';
 import { createLever } from './lever.js';
 import { createKeeper } from './keeper.js';
 import { createSignal, audio } from './signal.js';
@@ -28,6 +28,8 @@ const wind = createWind(scene);
 const lever = createLever(scene, interact);
 const keeper = createKeeper(scene);
 const signal = createSignal(scene);
+// Lee of the crate: the strip of lane just south of it.
+shelters.push({ id: 'crate', contains: (x, z) => Math.abs(x - CRATE.x) < CRATE.half - 0.05 && z >= CRATE.z1 && z <= 21.5 });
 signal.onDone = () => keeper.answer(bridge);
 
 // --- Story state -------------------------------------------------------------
@@ -47,7 +49,7 @@ interact.add({
   available: () => !story.lanternTaken,
   act: () => {
     story.lanternTaken = true; groundLantern.visible = false; tam.lantern.visible = true;
-    wind.start(wind.pattern.lull);
+    wind.start(FIRST_WARNING_AFTER);
   },
 });
 const objective = createObjective('Bring the light to the old house across the bridge');
