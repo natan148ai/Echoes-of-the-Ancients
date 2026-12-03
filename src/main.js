@@ -12,6 +12,7 @@ import { createWind, shelters, inShelter } from './wind.js';
 import { createLever } from './lever.js';
 import { createKeeper } from './keeper.js';
 import { createSignal, audio } from './signal.js';
+import { createReplay } from './replay.js';
 import { createInteract, createObjective, createGuide, createHint } from './interact.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -41,7 +42,8 @@ shelters.push(baker.shelter);
 // Lee of the crate: the strip of lane just south of it.
 shelters.push({ id: 'crate', contains: (x, z) => Math.abs(x - CRATE.x) < CRATE.half - 0.05 && z >= CRATE.z1 && z <= 21.5 });
 // The keeper only hears the signal from the river side (river path, plaza, bridge, east bank), not from the village.
-signal.onDone = () => { if (['river', 'bridge'].includes(camera.zone)) keeper.answer(bridge); baker.answer(tam); };
+const replay = createReplay(scene);
+signal.onDone = () => { if (['river', 'bridge'].includes(camera.zone)) keeper.answer(bridge); baker.answer(tam); replay.heard(tam); };
 
 // --- Story state -------------------------------------------------------------
 const story = { lanternTaken: false, lampHung: false };
@@ -99,6 +101,7 @@ keeper.onThreshold = () => {
   ending.melodyAt = game.time;
   objective.set('');
   look.fixAll();   // colour returns to the world
+  replay.ending(baker, audio);
 };
 // Blob shadows under the moving figures.
 const onFloor = (x, z) => (x > BRIDGE.x0 && x < BRIDGE.x1 ? bridge.heightAt(x) : 1);
@@ -140,6 +143,7 @@ const game = { renderer, scene, camera, world, bridge, tam, baker, wind, lever, 
 };
 game.look = look;
 game.audio = audio;
+game.replay = replay;
 // Debug/screenshot helper: show the fixed (coloured) world at once.
 game.debugFixAll = () => { look.fixAll(); look.update(10); };
 window.__game = game;
@@ -165,6 +169,7 @@ renderer.setAnimationLoop(() => {
     keeper.handT = 1.8;   // hand goes up half a second before his first tap
   }
   signal.update(dt, presses, tam);
+  replay.update(dt, { tam, wind, keeper, signal, story });
   audio.wind(wind.enabled ? wind.intensity : 0);
   spaceHint.update(dt, new THREE.Vector3(keeper.pos.x, 3.3, keeper.pos.y),
     keeper.state !== 'inside' && Math.hypot(tam.pos.x - keeper.pos.x, tam.pos.y - keeper.pos.y) < 7, presses.includes('Space'));

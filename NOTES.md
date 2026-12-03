@@ -195,3 +195,11 @@ Simplest set to reach ~6 min: 1 + 2 + 5. With 3 and 4 as well: ~7–8 min.
   (0.8 s the first time, 0.5 s after every gust).
 - Assumption: to keep "signal at the start of a lull → keeper reaches the door before the next gust" true with the added
   1 s of gestures, the keeper walks a little faster (4.4 m/s instead of 3.6).
+
+## 4.4 Replay hints (test: t45-replay, two full keyboard runs)
+- Opening: before the lantern is taken, the keeper taps the signal every 8.5 s, quietly, and his light rings show far
+  across the river (the opening camera sees the whole map).
+- Two hidden details answer a signal given within 6 m: a small bird on a lane roof flies off; a dark lane window lights up.
+- The baker joins the closing tune (his hum, twice) only if Tam signalled him during the chapter.
+  Assumption: "if helped" = if Tam signalled him, since freeing the cart is needed to pass and so always happens.
+- If Tam was never blown back on the bridge, a small "clean crossing" card shows 3 s into the tune, for 6 s.

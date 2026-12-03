@@ -86,7 +86,7 @@ export function createSignal(scene) {
     t: Infinity, count: 0, fired: 0, rings, farRings,
     pulses: [], keeperCount: 0,
     // Someone else (the keeper) taps the same signal at a spot in the world.
-    pulse(x, y, z) { signal.pulses.push({ t: -WINDUP, fired: 0, x, y, z }); signal.keeperCount++; },
+    pulse(x, y, z, vol = 0.12) { signal.pulses.push({ t: -WINDUP, fired: 0, x, y, z, vol }); signal.keeperCount++; },
     get busy() { return signal.t < LOCK; },
     onDone: null,
     update(dt, presses, tam) {
@@ -109,7 +109,7 @@ export function createSignal(scene) {
         p.t += dt;
         while (p.fired < BEATS.length && p.t >= BEATS[p.fired].at) {
           const b = BEATS[p.fired++], long = b.len > 0.3;
-          tone(long ? 523 : 659, b.len, 0, 'triangle', 0.12);
+          tone(long ? 523 : 659, b.len, 0, 'triangle', p.vol);
           spawnRing(farRings, p.x, p.y, p.z, long);
         }
         if (p.fired >= BEATS.length) signal.pulses.splice(i, 1);
