@@ -20,3 +20,10 @@ Assumptions and measurements, as CLAUDE.md asks.
 ## 0.3
 - The camera is orthographic, fixed, ~40° down, no yaw. It fits the box `PLAY_BOUNDS` (layout.js) with 4% margin;
   on wider/taller screens the extra space shows background (no cropping).
+
+## 0.4
+- F3 toggles a meter: fps (last second), median (last 30 s), resolution %.
+- Every second: fps < 45 → pixel ratio ×0.8 (floor 35%). fps > 57 for 4 s in a row → ×1.1 back up to 100%.
+- `?stress=N` (debug only) adds a costly full-screen shader to fake a slow GPU.
+- Measured in the cloud container (software WebGL, no GPU): plain scene at 1080p settles at 80% res, ~57 fps.
+  With `?stress=8` fps falls to 15, res drops to 45%, fps back to 53. With `?stress=15`: 11 → 57 fps at 35%.

@@ -3,6 +3,7 @@ import { createCamera } from './camera.js';
 import { PLAY_BOUNDS } from './layout.js';
 import { buildWorld } from './world.js';
 import { createBridge } from './bridge.js';
+import { createPerf } from './perf.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -14,6 +15,9 @@ const camera = createCamera();
 const world = buildWorld(scene);
 const bridge = createBridge(scene);
 
+const perf = createPerf(renderer, camera);
+if (perf.stressMesh) scene.add(perf.stressMesh);
+
 function resize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
   camera.fit(window.innerWidth / window.innerHeight);
@@ -21,7 +25,7 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-const game = { renderer, scene, camera, world, bridge, frames: 0, time: 0,
+const game = { renderer, scene, camera, world, bridge, perf, frames: 0, time: 0,
   bounds: PLAY_BOUNDS,
   project: (p) => { const v = new THREE.Vector3(...p).project(camera); return [v.x, v.y]; },
 };
@@ -33,6 +37,7 @@ renderer.setAnimationLoop(() => {
   game.time += dt;
   bridge.update(dt, game.time);
   renderer.render(scene, camera);
+  perf.frame();
   game.frames++;
   window.__frames = game.frames;
 });
