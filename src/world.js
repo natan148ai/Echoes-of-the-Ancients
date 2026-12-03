@@ -31,7 +31,7 @@ export function buildWorld(scene) {
   scene.add(box(2.2, 2.4, 2.2, GREY.mid, PAVILION.x, 2.2, PAVILION.z));
   const house = new THREE.Group();
   house.add(box(4, 3.2, 4, GREY.mid, 0, 2.6, 0));
-  house.add(box(0.1, 1.8, 1.0, GREY.night, HOUSE.doorX - HOUSE.x + 2.0 - 0.06, 1.9, 0)); // door (dark window of light later)
+  house.add(box(0.1, 1.8, 1.0, GREY.night, HOUSE.doorX - HOUSE.x - 0.06, 1.9, 0)); // door (dark window of light later)
   house.position.set(HOUSE.x, 0, HOUSE.z);
   scene.add(house);
   const window_ = box(0.1, 0.8, 0.8, GREY.night, HOUSE.x - 2.06, 3.0, HOUSE.z - 1.2);

@@ -44,3 +44,12 @@ Assumptions and measurements, as CLAUDE.md asks.
 - The lever stands on the east bank, by the study house (where Tam holds the bridge for the keeper in the finale).
 - Enter within 1.5 m grabs it: Tam snaps to the handle and can't walk; the sway eases to zero in ~2 s; gusts don't push.
   Enter again lets go and the sway eases back.
+
+## 1.4
+- Rail: pavilion (west bank) → middle niche → house door, as a fixed polyline. Speed 3 m/s:
+  pavilion→niche ≈ 15 m (5 s), niche→door ≈ 16 m (5.3 s). The full 31 m does not fit in one 5.5 s lull,
+  so in play the keeper normally crosses in two hops: pavilion → niche (gust passes) → door.
+- States: waiting, walking, stopped (sheltering after a gust warning), arrived (at the door).
+- He takes cover at the nearest of the three rail points when a gust warning starts while he walks,
+  or when the bridge is no longer held. Assumption: he only sets off while the bridge is held (story: Tam holds it for him).
+- When waiting or stopped he turns to face Tam.
