@@ -158,3 +158,17 @@ Known bugs: all six fixed in the next section.
 - The keeper only answers a signal given from the river side (river path, plaza, bridge, east bank), not from the village.
 - A resolution change is queued and applied right before the next render, so a cleared canvas is never shown.
 
+## Space hint (assumption)
+- The first time Tam comes within 7 m of the keeper, a small label "Space · signal" floats over the keeper.
+  It goes away when Space is pressed or after 8 s, and never comes back.
+
+## Stretching the chapter from ~3 to 6–8 minutes (proposals only, not built — please choose)
+All use what already exists: walking, shelters, gusts, Enter, the signal.
+1. Longer lane and alley: double their length with one more crate and one more gust in each. +1 min.
+2. A second stuck neighbour in the village (same plank-under-wheel help, different place, e.g. a wheelbarrow), on the way. +1 min.
+3. Slower, more readable gust cycle on the bridge (e.g. lull 6 → 5 s, so every segment needs a stop). +0.5–1 min.
+4. Lantern errand: the lantern has to be lit first from a fire in the bakery doorway after the cart is moved (walk + Enter). +0.5 min.
+5. A calm opening walk: start Tam further from the river (a short street before the yard), with the dark window in view. +0.5 min.
+6. Finale in three hops instead of two: the keeper also stops at the west niche (needs the rail to have that stop — the rail is
+   fixed at three points by CLAUDE.md, so this one needs your OK). +0.5 min.
+Simplest set to reach ~6 min: 1 + 2 + 5. With 3 and 4 as well: ~7–8 min.

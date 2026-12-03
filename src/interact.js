@@ -67,3 +67,27 @@ export function createGuide(scene, steps) {
   return guide;
 }
 
+// One-time hint over a thing in the world (used once: "Space · signal" over the keeper).
+export function createHint(camera, text) {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;transform:translate(-50%,-100%);padding:3px 9px;border-radius:10px;font:600 15px system-ui,sans-serif;color:#F3E6C8;background:rgba(43,49,58,.85);border:1px solid #F3E6C8;display:none;pointer-events:none;z-index:5;white-space:nowrap';
+  el.textContent = text;
+  document.body.appendChild(el);
+  const v = new THREE.Vector3();
+  return {
+    el, state: 'unseen', shownFor: 0,   // unseen → showing → done (never shown again)
+    update(dt, worldPos, near, dismissed) {
+      if (this.state === 'unseen' && near) this.state = 'showing';
+      if (this.state === 'showing') {
+        this.shownFor += dt;
+        if (dismissed || this.shownFor > 8) this.state = 'done';
+      }
+      el.style.display = this.state === 'showing' ? 'block' : 'none';
+      if (this.state === 'showing') {
+        v.copy(worldPos).project(camera);
+        el.style.left = ((v.x + 1) / 2) * window.innerWidth + 'px';
+        el.style.top = ((1 - v.y) / 2) * window.innerHeight + 'px';
+      }
+    },
+  };
+}
