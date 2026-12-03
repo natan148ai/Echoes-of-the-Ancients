@@ -145,10 +145,30 @@ Open:
 - The chapter is about 1.5–3 minutes long; the jam brief asks for 6–12.
 - Frame rate measured only in the cloud container (software WebGL). Real-GPU numbers at the five sizes: task 5.1.
 - Stage 4 (look, sound, gestures, replay hints, carved sayings) not started, as planned.
-Known bugs:
-- Tam can walk through the baker and the keeper (they aren't solid).
-- When blown back, Tam flies in a straight line, so in the village he can pass over a low wall on the way to the shelter.
-- Tam slides along walls but not around small posts: walking into the lever post from the east stops him until he steps aside.
-- The camera can glide back and forth if Tam hovers on the line between the alley and the river path (no hysteresis).
-- The keeper answers Space from anywhere on the map with a raised hand, even from the village.
-- One empty frame was once seen in a screenshot just as the automatic resolution changed (canvas resize).
+Known bugs: all six fixed in the next section.
+
+## Bug fixes after 3.3 (test: t40-fixes)
+- The baker and the keeper are solid. The baker stands at the west corner behind the cart, so the east part of the cart's lee
+  stays free for Tam. If the walking keeper steps into Tam, Tam can always walk out.
+- Knock-back follows the path Tam walked since he left shelter (in reverse), so it never crosses walls.
+  If the last shelter was the cart's lee and the cart has since parked, Tam goes back to the last spot where he stood sheltered.
+- Walking head-on into something small (a post), Tam steps sideways toward the nearer side that is clear within 0.6 m,
+  then carries on. Against a long wall he still just stops.
+- Camera zones have a 0.3 m band: standing on the alley/river line no longer flips the camera.
+- The keeper only answers a signal given from the river side (river path, plaza, bridge, east bank), not from the village.
+- A resolution change is queued and applied right before the next render, so a cleared canvas is never shown.
+
+## Space hint (assumption)
+- The first time Tam comes within 7 m of the keeper, a small label "Space · signal" floats over the keeper.
+  It goes away when Space is pressed or after 8 s, and never comes back.
+
+## Stretching the chapter from ~3 to 6–8 minutes (proposals only, not built — please choose)
+All use what already exists: walking, shelters, gusts, Enter, the signal.
+1. Longer lane and alley: double their length with one more crate and one more gust in each. +1 min.
+2. A second stuck neighbour in the village (same plank-under-wheel help, different place, e.g. a wheelbarrow), on the way. +1 min.
+3. Slower, more readable gust cycle on the bridge (e.g. lull 6 → 5 s, so every segment needs a stop). +0.5–1 min.
+4. Lantern errand: the lantern has to be lit first from a fire in the bakery doorway after the cart is moved (walk + Enter). +0.5 min.
+5. A calm opening walk: start Tam further from the river (a short street before the yard), with the dark window in view. +0.5 min.
+6. Finale in three hops instead of two: the keeper also stops at the west niche (needs the rail to have that stop — the rail is
+   fixed at three points by CLAUDE.md, so this one needs your OK). +0.5 min.
+Simplest set to reach ~6 min: 1 + 2 + 5. With 3 and 4 as well: ~7–8 min.

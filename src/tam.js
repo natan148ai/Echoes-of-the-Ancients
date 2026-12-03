@@ -52,10 +52,25 @@ export function createTam(scene) {
       if (dir.lengthSq() === 0) return;
       dir.normalize().multiplyScalar(SPEED * dt);
       const p = tam.pos;
-      if (walkable(p.x + dir.x, p.y + dir.y)) p.add(dir);
-      else if (walkable(p.x + dir.x, p.y)) p.x += dir.x;
-      else if (walkable(p.x, p.y + dir.y)) p.y += dir.y;
       mesh.rotation.y = Math.atan2(-dir.y, dir.x);
+      // If someone stepped into Tam (the keeper on his rail), let him walk out of it.
+      if (!walkable(p.x, p.y)) { p.add(dir); return; }
+      if (walkable(p.x + dir.x, p.y + dir.y)) { p.add(dir); return; }
+      if (walkable(p.x + dir.x, p.y) && Math.abs(dir.x) > 1e-6) { p.x += dir.x; return; }
+      if (walkable(p.x, p.y + dir.y) && Math.abs(dir.y) > 1e-6) { p.y += dir.y; return; }
+      // Blocked head-on by something small (a post): step sideways toward the nearer side that is clear within 0.6 m.
+      // Against a long wall neither side clears, so Tam just stops.
+      const n = dir.clone().normalize(), side = new THREE.Vector2(-n.y, n.x), len = dir.length();
+      for (let k = 0.1; k <= 0.61; k += 0.1) {
+        for (const sg of [1, -1]) {
+          const sx = p.x + side.x * k * sg, sz = p.y + side.y * k * sg;
+          if (walkable(sx, sz) && walkable(sx + dir.x * 4, sz + dir.y * 4)) {
+            const nx = p.x + side.x * len * sg, nz = p.y + side.y * len * sg;
+            if (walkable(nx, nz)) { p.set(nx, nz); }
+            return;
+          }
+        }
+      }
     },
     update(dt, input, bridge, windIntensity = 0) {
       if (!tam.frozen) {

@@ -49,11 +49,14 @@ export function createBaker(scene, interact) {
     handT: 0, hums: 0, freeT: 0,
     // Solid footprint (Tam can't pass the cart while it fills the alley).
     rect() { return { x0: st.pos.x - HALF_W, x1: st.pos.x + HALF_W, z0: st.pos.y - HALF_D, z1: st.pos.y + HALF_D }; },
+    // The baker's own footprint.
+    bakerRect() { const b = baker.position; return { x0: b.x - 0.3, x1: b.x + 0.3, z0: b.z - 0.25, z1: b.z + 0.25 }; },
     // Lee: the strip right behind (south of) the cart while it is in the alley.
     shelter: {
       id: 'cart',
       contains: (x, z) => st.state !== 'parked' && Math.abs(x - st.pos.x) < HALF_W - 0.05 && z >= st.pos.y + HALF_D && z <= st.pos.y + HALF_D + 1.9,
       anchor: () => st.pos.clone(),
+      active: () => st.state !== 'parked',
     },
     answer(tam) {
       if (Math.hypot(tam.pos.x - baker.position.x, tam.pos.y - baker.position.z) > 12) return false;
@@ -82,7 +85,7 @@ export function createBaker(scene, interact) {
       if (st.plank === 'placed') plank.position.set(st.pos.x + HALF_W - 0.15, 1.04, st.pos.y + 0.75);
       if (st.plank === 'carried') { plank.position.set(tam.pos.x, 1.9, tam.pos.y); plank.rotation.y = tam.mesh.rotation.y; }
       // Baker stands behind the cart (opposite its direction of travel), facing it — or faces Tam when answering.
-      const bx = st.pos.x - st.dir.x * 1.45 - 0.55 * (st.dir.y !== 0 ? 1 : 0), bz = st.pos.y - st.dir.y * 1.45;
+      const bx = st.pos.x - st.dir.x * 1.45 - 0.85 * (st.dir.y !== 0 ? 1 : 0), bz = st.pos.y - st.dir.y * 1.45;
       baker.position.set(bx, 1.0, bz);
       const look = st.handT > 0 ? Math.atan2(-(tam.pos.y - bz), tam.pos.x - bx) : Math.atan2(-st.dir.y, st.dir.x);
       baker.rotation.y = look;

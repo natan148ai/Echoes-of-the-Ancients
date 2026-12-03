@@ -11,7 +11,7 @@ import { createWind, shelters, inShelter } from './wind.js';
 import { createLever } from './lever.js';
 import { createKeeper } from './keeper.js';
 import { createSignal, audio } from './signal.js';
-import { createInteract, createObjective, createGuide } from './interact.js';
+import { createInteract, createObjective, createGuide, createHint } from './interact.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -28,13 +28,15 @@ const tam = createTam(scene);
 const wind = createWind(scene);
 const lever = createLever(scene, interact);
 const keeper = createKeeper(scene);
+dynamicSolids.push(keeper);
 const signal = createSignal(scene);
 const baker = createBaker(scene, interact);
-dynamicSolids.push(baker);
+dynamicSolids.push(baker, { rect: () => baker.bakerRect() });
 shelters.push(baker.shelter);
 // Lee of the crate: the strip of lane just south of it.
 shelters.push({ id: 'crate', contains: (x, z) => Math.abs(x - CRATE.x) < CRATE.half - 0.05 && z >= CRATE.z1 && z <= 21.5 });
-signal.onDone = () => { keeper.answer(bridge); baker.answer(tam); };
+// The keeper only hears the signal from the river side (river path, plaza, bridge, east bank), not from the village.
+signal.onDone = () => { if (['river', 'bridge'].includes(camera.zone)) keeper.answer(bridge); baker.answer(tam); };
 
 // --- Story state -------------------------------------------------------------
 const story = { lanternTaken: false, lampHung: false };
@@ -83,6 +85,8 @@ const guide = createGuide(scene, [
   { id: 'keeper', done: () => keeper.state === 'inside', target: () => v3(keeper.pos.x, keeper.pos.y) },
 ]);
 
+// The first time Tam comes near the keeper, tell him once that Space is the signal.
+const spaceHint = createHint(camera, 'Space · signal');
 const ending = { melodyAt: null, crossedAt: null };
 keeper.onThreshold = () => {
   ending.crossedAt = game.time;
@@ -100,7 +104,7 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-const game = { renderer, scene, camera, world, bridge, tam, baker, wind, lever, keeper, signal, ending, perf, interact, guide, story, objective,
+const game = { renderer, scene, camera, world, bridge, tam, baker, wind, lever, keeper, signal, ending, spaceHint, perf, interact, guide, story, objective,
   frames: 0, time: 0, zones: ZONES, niches: NICHES.map((n) => n.x), inShelter,
   project: (p) => { const v = new THREE.Vector3(...p).project(camera); return [v.x, v.y]; },
   // Test/debug helper: jump the story ahead (used by the automated finish tests only).
@@ -135,9 +139,12 @@ renderer.setAnimationLoop(() => {
     keeper.handT = 0.9;
   }
   signal.update(dt, presses, tam);
+  spaceHint.update(dt, new THREE.Vector3(keeper.pos.x, 3.3, keeper.pos.y),
+    keeper.state !== 'inside' && Math.hypot(tam.pos.x - keeper.pos.x, tam.pos.y - keeper.pos.y) < 7, presses.includes('Space'));
   guide.update(dt);
-  camera.setZone(game.cameraLock || zoneFor(tam.pos.x, tam.pos.y, story.lanternTaken));
+  camera.setZone(game.cameraLock || zoneFor(tam.pos.x, tam.pos.y, story.lanternTaken, camera.zone));
   camera.update(dt);
+  perf.applyPending();
   renderer.render(scene, camera);
   perf.frame();
   game.frames++;

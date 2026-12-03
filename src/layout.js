@@ -57,8 +57,12 @@ export const ZONES = {
   river:   { min: [-24, 0, -4], max: [-6, 5, 9] },
   bridge:  { min: [-20, 0, -5], max: [20, 5, 5] },
 };
-export function zoneFor(x, z, lanternTaken) {
+// `current` adds hysteresis: a zone is only left 0.3 m past its line, so standing on the line never makes the camera flip.
+export function zoneFor(x, z, lanternTaken, current = null) {
   if (!lanternTaken) return 'open';
-  if (x > BRIDGE.x0 - 0.2) return 'bridge';
-  return z < 7 ? 'river' : 'village';
+  const H = 0.3;
+  const bridgeLine = BRIDGE.x0 - 0.2 + (current === 'bridge' ? -H : H);
+  if (x > bridgeLine) return 'bridge';
+  const riverLine = 7 + (current === 'river' ? H : current === 'village' ? -H : 0);
+  return z < riverLine ? 'river' : 'village';
 }
