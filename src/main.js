@@ -1,23 +1,38 @@
 import * as THREE from 'three';
+import { createCamera } from './camera.js';
+import { PLAY_BOUNDS } from './layout.js';
+import { buildWorld } from './world.js';
+import { createBridge } from './bridge.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setClearColor(0x2b313a);
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(0, 6, 10);
-camera.lookAt(0, 0, 0);
+const camera = createCamera();
+const world = buildWorld(scene);
+const bridge = createBridge(scene);
 
-scene.add(new THREE.HemisphereLight(0xc9ced4, 0x3f4a57, 1.2));
-const box = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshLambertMaterial({ color: 0x8c939c }));
-scene.add(box);
+function resize() {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.fit(window.innerWidth / window.innerHeight);
+}
+window.addEventListener('resize', resize);
+resize();
 
-window.__frames = 0;
-renderer.setAnimationLoop((t) => {
-  box.rotation.y = t * 0.0005;
+const game = { renderer, scene, camera, world, bridge, frames: 0, time: 0,
+  bounds: PLAY_BOUNDS,
+  project: (p) => { const v = new THREE.Vector3(...p).project(camera); return [v.x, v.y]; },
+};
+window.__game = game;
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  game.time += dt;
+  bridge.update(dt, game.time);
   renderer.render(scene, camera);
-  window.__frames++;
+  game.frames++;
+  window.__frames = game.frames;
 });

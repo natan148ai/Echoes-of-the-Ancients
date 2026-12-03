@@ -16,3 +16,7 @@ Assumptions and measurements, as CLAUDE.md asks.
 - `.github/workflows/deploy.yml` builds and deploys `dist/` to GitHub Pages on every push to `main` (and by hand: Actions → Run workflow).
 - Needs, once, in the repo settings: Settings → Pages → Build and deployment → Source = **GitHub Actions**.
 - Expected URL: https://natan148ai.github.io/Echoes-of-the-Ancients/
+
+## 0.3
+- The camera is orthographic, fixed, ~40° down, no yaw. It fits the box `PLAY_BOUNDS` (layout.js) with 4% margin;
+  on wider/taller screens the extra space shows background (no cropping).
