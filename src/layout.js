@@ -8,6 +8,7 @@ export const PAVILION = { x: -15.5, z: -1.6 };
 // The house's door and window are on its south face (facing the camera).
 export const HOUSE = { x: 17.2, z: -1.0, doorX: 16.4, doorZ: 1.0, windowX: 18.3 };
 export const LEVER = { x: 13.6, z: 2.0 };          // east lever (Tam's, for the finale)
+export const WEST_LEVER = { x: -12.9, z: -1.5 };   // the keeper's lever, by the pavilion: he holds it with his other hand
 export const TAM_START = { x: -35.5, z: 20 };
 export const LANTERN = { x: -34.3, z: 20.5 };
 
@@ -35,6 +36,7 @@ export const SOLIDS = [
   rect(-16.6, -14.4, -2.7, -0.5, 'pavilion'),
   rect(15.2, 19.2, -3.0, 1.0, 'house'),
   rect(LEVER.x - 0.2, LEVER.x + 0.2, LEVER.z - 0.2, LEVER.z + 0.2, 'lever'),
+  rect(WEST_LEVER.x - 0.2, WEST_LEVER.x + 0.2, WEST_LEVER.z - 0.2, WEST_LEVER.z + 0.2, 'westlever'),
   rect(CRATE.x - CRATE.half, CRATE.x + CRATE.half, CRATE.z0, CRATE.z1, 'crate'),
 ];
 

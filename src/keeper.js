@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { mat, GREY } from './world.js';
+import { mat, box, GREY } from './world.js';
+import { WEST_LEVER } from './layout.js';
 
 // The keeper only ever moves along this fixed rail. Stations: pavilion, middle niche, house door.
 const RAIL = [
@@ -37,11 +38,28 @@ export function createKeeper(scene) {
   mesh.add(shoulder);
   scene.add(mesh);
 
+  // His lever by the pavilion, and the other arm that holds it (drawn shoulder → grip in world space).
+  scene.add(box(0.4, 0.6, 0.4, GREY.deep, WEST_LEVER.x, 1.3, WEST_LEVER.z));
+  const leverPivot = new THREE.Group();
+  leverPivot.position.set(WEST_LEVER.x, 1.6, WEST_LEVER.z);
+  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), mat(GREY.light));
+  handle.position.y = 0.55;
+  leverPivot.add(handle);
+  scene.add(leverPivot);
+  const otherArm = new THREE.Group();
+  const otherArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 1), mat(GREY.mid));
+  otherArmMesh.position.z = 0.5;
+  otherArm.add(otherArmMesh);
+  scene.add(otherArm);
+  const otherShoulderLocal = new THREE.Vector3(0, 1.35, -0.33);
+  const grip = new THREE.Vector3(), otherShoulder = new THREE.Vector3();
+
   const keeper = {
     mesh, shoulder,
     s: STATIONS.pavilion,
     target: STATIONS.pavilion,
-    state: 'waiting',      // waiting | walking | stopped | arrived | entering | inside
+    state: 'holding',      // holding (his lever, at the pavilion) | waiting | walking | stopped | arrived | entering | inside
+    grip, otherShoulder, leverPivot,
     onThreshold: null,     // called once when he crosses the doorway
     handT: 0,              // seconds left with the hand raised
     get pos() { return pointAt(keeper.s); },
@@ -51,6 +69,8 @@ export function createKeeper(scene) {
       keeper.handT = 1.4;
       if (bridge.held) keeper.go();
     },
+    // Lets go of his lever: from now on he is alone on the far side, waiting for a signal.
+    release() { if (keeper.state === 'holding') keeper.state = 'waiting'; },
     // Head for the door (from wherever he waits on the rail).
     go() {
       if (keeper.state === 'waiting' || keeper.state === 'stopped') { keeper.state = 'walking'; keeper.target = STATIONS.door; }
@@ -78,7 +98,7 @@ export function createKeeper(scene) {
           keeper.coverPending = false;
         }
       }
-      if (keeper.state === 'stopped' || keeper.state === 'waiting') {
+      if (keeper.state === 'stopped' || keeper.state === 'waiting' || keeper.state === 'holding') {
         // Look at the player.
         const p = keeper.pos;
         const want = Math.atan2(-(tam.pos.y - p.y), tam.pos.x - p.x);
@@ -86,6 +106,7 @@ export function createKeeper(scene) {
         diff = Math.atan2(Math.sin(diff), Math.cos(diff));
         mesh.rotation.y += diff * Math.min(1, dt * 6);
       }
+      if (keeper.state !== 'holding') otherArm.visible = false;
       if (keeper.state === 'arrived') { keeper.state = 'entering'; keeper.enterX = 0; }
       if (keeper.state === 'entering') {
         // Step north through the door (south face of the house, z = 1.0) and disappear inside.
@@ -103,6 +124,19 @@ export function createKeeper(scene) {
       shoulder.rotation.x += (armTarget - shoulder.rotation.x) * Math.min(1, dt * 12);
       const p = keeper.pos;
       mesh.position.set(p.x, bridge.heightAt(p.x), p.y);
+      // Lever: pulled over while he holds it; his other arm reaches from shoulder to grip.
+      const holding = keeper.state === 'holding';
+      const lt = holding ? 0.7 : -0.4;
+      leverPivot.rotation.z += (lt - leverPivot.rotation.z) * Math.min(1, dt * 8);
+      grip.set(WEST_LEVER.x - Math.sin(leverPivot.rotation.z) * 1.05, 1.6 + Math.cos(leverPivot.rotation.z) * 1.05, WEST_LEVER.z);
+      mesh.updateMatrixWorld();
+      otherShoulder.copy(otherShoulderLocal).applyMatrix4(mesh.matrixWorld);
+      otherArm.visible = holding;
+      if (holding) {
+        otherArm.position.copy(otherShoulder);
+        otherArm.lookAt(grip);
+        otherArm.scale.z = otherShoulder.distanceTo(grip);
+      }
     },
   };
   return keeper;

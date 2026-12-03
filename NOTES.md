@@ -108,3 +108,11 @@ Assumptions and measurements, as CLAUDE.md asks.
 - Route: yard → lane → alley → river path → plaza by the pavilion. The alley is the only connection (checked on a 0.2 m grid
   with the game's own walk test: closing the alley, or the stuck cart, cuts the pavilion off).
 - `tests/bot.cjs` is a keyboard "player" used by the end-to-end tests: it walks to points with the arrows and waits out gusts.
+
+## 3.1 (pavilion, the other hand)
+- From the start the keeper stands at the pavilion holding his own lever (east of him, by the bridge head) with his other arm.
+  While he holds it the bridge is steady. He keeps facing Tam.
+- "Curve": the path leaves the alley, runs east along the river, then turns north to the bridge head. As soon as Tam steps
+  out of the alley the camera glides to the river zone, which frames the keeper, his arm and his lever at every window size
+  (checked at four points along the curve, in all five sizes).
+- His lever sits slightly east of him, so his body never hides it from this camera.

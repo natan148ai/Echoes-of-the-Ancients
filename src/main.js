@@ -93,7 +93,7 @@ const game = { renderer, scene, camera, world, bridge, tam, baker, wind, lever, 
     if (!story.lanternTaken) interact.items.find((i) => i.id === 'lantern').act();
     if (stage !== 'alley') baker.finish();
     if (stage === 'bridge') tam.pos.set(BRIDGE.x0 - 1, 0);
-    if (stage === 'finale') tam.pos.set(13.0, 1.4);
+    if (stage === 'finale') { tam.pos.set(13.0, 1.4); keeper.release(); }
     camera.setZone(zoneFor(tam.pos.x, tam.pos.y, true), true);
   },
 };
@@ -106,7 +106,7 @@ renderer.setAnimationLoop(() => {
   let presses = input.take();
   if (lever.update(dt, presses, tam)) presses = presses.filter((p) => p !== 'Enter');
   if (!tam.blownBack) interact.update(presses, tam);
-  bridge.held = lever.held;
+  bridge.held = lever.held || keeper.state === 'holding';
   bridge.update(dt, game.time);
   wind.update(dt, tam);
   baker.update(dt, wind, tam);
