@@ -39,3 +39,8 @@ Assumptions and measurements, as CLAUDE.md asks.
 - Shelter = either bank, or inside the niche alcove. "Last shelter" = the last spot where Tam stood sheltered.
 - Gust while exposed (and lever not held) → Tam tumbles back to that spot in 0.75 s along the deck, then can move again.
 - Phase 1 has ONE niche (middle of the bridge) so the keeper's rail has its middle point; 3.2 will make three segments/two niches.
+
+## 1.3
+- The lever stands on the east bank, by the study house (where Tam holds the bridge for the keeper in the finale).
+- Enter within 1.5 m grabs it: Tam snaps to the handle and can't walk; the sway eases to zero in ~2 s; gusts don't push.
+  Enter again lets go and the sway eases back.

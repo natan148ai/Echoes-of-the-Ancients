@@ -59,7 +59,7 @@ export function createWind(scene) {
         const S = wind.lastShelter.clone();
         const W = new THREE.Vector2(S.x, THREE.MathUtils.clamp(p.y, -BRIDGE.halfWidth + 0.3, BRIDGE.halfWidth - 0.3));
         wind.blown = { path: [p.clone(), W, S], t: 0, startedAt: performance.now() };
-        tam.frozen = true;
+        tam.frozen = true; tam.blownBack = true;
         wind.hits++;
       }
       if (wind.blown) {
@@ -70,7 +70,7 @@ export function createWind(scene) {
         const d = Math.min(1, b.t) * L;
         if (d <= l1) p.lerpVectors(A, W, l1 ? d / l1 : 1); else p.lerpVectors(W, S, l2 ? (d - l1) / l2 : 1);
         tam.mesh.rotation.z = Math.sin(Math.min(1, b.t) * Math.PI) * 0.6; // tumble
-        if (b.t >= 1) { wind.blown = null; tam.frozen = false; tam.mesh.rotation.z = 0; wind.lastReturnMs = performance.now() - b.startedAt; }
+        if (b.t >= 1) { wind.blown = null; tam.frozen = false; tam.blownBack = false; tam.mesh.rotation.z = 0; wind.lastReturnMs = performance.now() - b.startedAt; }
       }
 
       // Cues.
