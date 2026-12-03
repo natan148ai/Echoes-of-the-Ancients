@@ -39,7 +39,11 @@ export function createPerf(renderer, camera) {
       const sz = renderer.getDrawingBufferSize(new THREE.Vector2());
       el.textContent = `fps ${perf.fps.toFixed(0)}  median ${perf.median.toFixed(0)}\nres ${(perf.scale * 100).toFixed(0)}%  ${sz.x}x${sz.y}`;
     },
-    setScale(s) { perf.scale = s; renderer.setPixelRatio(base * s); },
+    // A resolution change resizes (and so clears) the canvas: queue it and apply it right before the next render,
+    // so a cleared canvas is never shown.
+    pending: null,
+    setScale(s) { perf.scale = s; perf.pending = base * s; },
+    applyPending() { if (perf.pending !== null) { renderer.setPixelRatio(perf.pending); perf.pending = null; perf.changes = (perf.changes || 0) + 1; } },
   };
 
   // Debug: ?stress=N adds a costly full-screen fragment pass (cost scales with resolution).

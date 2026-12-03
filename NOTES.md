@@ -145,10 +145,16 @@ Open:
 - The chapter is about 1.5–3 minutes long; the jam brief asks for 6–12.
 - Frame rate measured only in the cloud container (software WebGL). Real-GPU numbers at the five sizes: task 5.1.
 - Stage 4 (look, sound, gestures, replay hints, carved sayings) not started, as planned.
-Known bugs:
-- Tam can walk through the baker and the keeper (they aren't solid).
-- When blown back, Tam flies in a straight line, so in the village he can pass over a low wall on the way to the shelter.
-- Tam slides along walls but not around small posts: walking into the lever post from the east stops him until he steps aside.
-- The camera can glide back and forth if Tam hovers on the line between the alley and the river path (no hysteresis).
-- The keeper answers Space from anywhere on the map with a raised hand, even from the village.
-- One empty frame was once seen in a screenshot just as the automatic resolution changed (canvas resize).
+Known bugs: all six fixed in the next section.
+
+## Bug fixes after 3.3 (test: t40-fixes)
+- The baker and the keeper are solid. The baker stands at the west corner behind the cart, so the east part of the cart's lee
+  stays free for Tam. If the walking keeper steps into Tam, Tam can always walk out.
+- Knock-back follows the path Tam walked since he left shelter (in reverse), so it never crosses walls.
+  If the last shelter was the cart's lee and the cart has since parked, Tam goes back to the last spot where he stood sheltered.
+- Walking head-on into something small (a post), Tam steps sideways toward the nearer side that is clear within 0.6 m,
+  then carries on. Against a long wall he still just stops.
+- Camera zones have a 0.3 m band: standing on the alley/river line no longer flips the camera.
+- The keeper only answers a signal given from the river side (river path, plaza, bridge, east bank), not from the village.
+- A resolution change is queued and applied right before the next render, so a cleared canvas is never shown.
+

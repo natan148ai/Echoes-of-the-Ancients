@@ -28,13 +28,15 @@ const tam = createTam(scene);
 const wind = createWind(scene);
 const lever = createLever(scene, interact);
 const keeper = createKeeper(scene);
+dynamicSolids.push(keeper);
 const signal = createSignal(scene);
 const baker = createBaker(scene, interact);
-dynamicSolids.push(baker);
+dynamicSolids.push(baker, { rect: () => baker.bakerRect() });
 shelters.push(baker.shelter);
 // Lee of the crate: the strip of lane just south of it.
 shelters.push({ id: 'crate', contains: (x, z) => Math.abs(x - CRATE.x) < CRATE.half - 0.05 && z >= CRATE.z1 && z <= 21.5 });
-signal.onDone = () => { keeper.answer(bridge); baker.answer(tam); };
+// The keeper only hears the signal from the river side (river path, plaza, bridge, east bank), not from the village.
+signal.onDone = () => { if (['river', 'bridge'].includes(camera.zone)) keeper.answer(bridge); baker.answer(tam); };
 
 // --- Story state -------------------------------------------------------------
 const story = { lanternTaken: false, lampHung: false };
@@ -136,8 +138,9 @@ renderer.setAnimationLoop(() => {
   }
   signal.update(dt, presses, tam);
   guide.update(dt);
-  camera.setZone(game.cameraLock || zoneFor(tam.pos.x, tam.pos.y, story.lanternTaken));
+  camera.setZone(game.cameraLock || zoneFor(tam.pos.x, tam.pos.y, story.lanternTaken, camera.zone));
   camera.update(dt);
+  perf.applyPending();
   renderer.render(scene, camera);
   perf.frame();
   game.frames++;

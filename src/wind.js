@@ -52,6 +52,7 @@ export function createWind(scene) {
     intensity: 0,       // 0..1 visual strength
     blown: null,        // active knock-back animation
     last: { pos: new THREE.Vector2(), ref: null, offset: new THREE.Vector2() },
+    trail: [],          // where Tam walked since leaving shelter: the way back follows it (never over walls)
     hits: 0,
     get timeToGust() { return wind.phase === 'gust' ? 0 : PATTERN.lull + PATTERN.warn - wind.t; },
     get lastShelter() { return wind.shelterPoint(); },
@@ -59,7 +60,8 @@ export function createWind(scene) {
     start(warnIn) { wind.enabled = true; wind.t = Math.max(0, PATTERN.lull - warnIn); },
     shelterPoint() {
       const L = wind.last;
-      return L.ref && L.ref.anchor ? L.ref.anchor().add(L.offset) : L.pos.clone();
+      // A moving shelter (the cart) is followed while it is still in use; otherwise go to the last sheltered spot.
+      return L.ref && L.ref.anchor && (!L.ref.active || L.ref.active()) ? L.ref.anchor().add(L.offset) : L.pos.clone();
     },
 
     update(dt, tam) {
@@ -76,24 +78,31 @@ export function createWind(scene) {
         const s = shelterAt(p.x, p.y);
         if (s) {
           wind.last.ref = s.anchor ? s : null;
-          if (s.anchor) wind.last.offset.copy(p).sub(s.anchor()); else wind.last.pos.copy(p);
-        }
+          if (s.anchor) wind.last.offset.copy(p).sub(s.anchor());
+          wind.last.pos.copy(p);
+          wind.trail.length = 0;
+        } else if (!wind.trail.length || wind.trail[wind.trail.length - 1].distanceTo(p) > 0.15) wind.trail.push(p.clone());
       }
       if (!wind.blown && wind.phase === 'gust' && !tam.holding && !inShelter(p.x, p.y)) {
-        wind.blown = { from: p.clone(), t: 0, startedAt: performance.now() };
+        // Path home: back along the trail, then to the shelter point (for the cart, where its lee is now).
+        const path = [p.clone(), ...wind.trail.slice().reverse()];
+        wind.blown = { path, t: 0, startedAt: performance.now() };
         tam.frozen = true; tam.blownBack = true;
         wind.hits++;
       }
       if (wind.blown) {
         const b = wind.blown;
         b.t = Math.min(1, b.t + dt / BLOWN_TIME);
-        const S = wind.shelterPoint();
-        const k = b.t * b.t * (3 - 2 * b.t);
-        p.lerpVectors(b.from, S, k);
+        const pts = [...b.path, wind.shelterPoint()];
+        const lens = pts.slice(1).map((q, i) => q.distanceTo(pts[i]));
+        const total = lens.reduce((a, l) => a + l, 0) || 1;
+        let d = (b.t * b.t * (3 - 2 * b.t)) * total, i = 0;
+        while (i < lens.length - 1 && d > lens[i]) { d -= lens[i]; i++; }
+        p.lerpVectors(pts[i], pts[i + 1], lens[i] ? Math.min(1, d / lens[i]) : 1);
         // Carried by the wind: a hop and a tumble.
         tam.mesh.position.set(p.x, 1.0 + Math.sin(b.t * Math.PI) * 1.2, p.y);
         tam.mesh.rotation.z = Math.sin(b.t * Math.PI) * 0.8;
-        if (b.t >= 1) { wind.blown = null; tam.frozen = tam.holding; tam.blownBack = false; tam.mesh.rotation.z = 0; wind.lastReturnMs = performance.now() - b.startedAt; }
+        if (b.t >= 1) { wind.trail.length = 0; wind.blown = null; tam.frozen = tam.holding; tam.blownBack = false; tam.mesh.rotation.z = 0; wind.lastReturnMs = performance.now() - b.startedAt; }
       }
 
       // Cues.

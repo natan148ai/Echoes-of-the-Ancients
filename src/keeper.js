@@ -64,6 +64,8 @@ export function createKeeper(scene) {
     onThreshold: null,     // called once when he crosses the doorway
     handT: 0,              // seconds left with the hand raised
     get pos() { return pointAt(keeper.s); },
+    // Solid footprint (Tam can't walk through him). Gone once he is inside.
+    rect() { if (keeper.state === 'inside' || keeper.state === 'entering') return null; const p = pointAt(keeper.s); return { x0: p.x - 0.3, x1: p.x + 0.3, z0: p.y - 0.25, z1: p.y + 0.25 }; },
     // Heard the signal: raise a hand; set off if the bridge is held.
     answer(bridge) {
       if (keeper.state === 'inside') return;
