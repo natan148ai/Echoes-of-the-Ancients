@@ -108,3 +108,47 @@ Assumptions and measurements, as CLAUDE.md asks.
 - Route: yard → lane → alley → river path → plaza by the pavilion. The alley is the only connection (checked on a 0.2 m grid
   with the game's own walk test: closing the alley, or the stuck cart, cuts the pavilion off).
 - `tests/bot.cjs` is a keyboard "player" used by the end-to-end tests: it walks to points with the arrows and waits out gusts.
+
+## 3.1 (pavilion, the other hand)
+- From the start the keeper stands at the pavilion holding his own lever (east of him, by the bridge head) with his other arm.
+  While he holds it the bridge is steady. He keeps facing Tam.
+- "Curve": the path leaves the alley, runs east along the river, then turns north to the bridge head. As soon as Tam steps
+  out of the alley the camera glides to the river zone, which frames the keeper, his arm and his lever at every window size
+  (checked at four points along the curve, in all five sizes).
+- His lever sits slightly east of him, so his body never hides it from this camera.
+
+## 3.2 (bridge: three segments, two niches)
+- Niches at x = -4 and +4: three 8 m segments. Walking a segment from shelter to shelter takes about 3.3–3.6 s;
+  the safe window from a lull's start is 7.25 s (lull + warning), so each segment is safe if you leave early in a lull
+  and not if you leave late. The whole bridge (≈ 7.9 s of walking) does not fit in one lull: at least one niche stop is needed.
+- Measured with the keys: in each segment, leaving at the start of a lull gets through; leaving 1.5 s before a gust gets
+  Tam blown back to the edge of the shelter he left.
+- The keeper's middle stop ("middle niche" in CLAUDE.md) is the east niche (+4): from it the last hop to the door fits in a lull.
+- While Tam is on the west side (river path, plaza or deck) and the keeper holds his lever, the keeper taps the signal
+  (short-short-long, quieter, rings at his feet) at the start of every lull: "go now". Assumption from the scene text
+  ("he taps a signal when it's possible to cross").
+- Phase 1 tests updated for the niches' new places.
+
+## 3.3 (end to end)
+- At the house: "⏎ hang the light" under the dark window. The window lights up, the lantern stays on its hook, and the keeper
+  lets go of his lever: he is now alone on the far side. The rest is the phase 1 finale (hold the east lever, signal, he crosses
+  in two hops, the tune starts at the door). When the tune starts the objective line goes away; nothing else happens after.
+- Guide steps (beam after 12 s idle): lantern → plank → wheel → through the alley → cross → hang the light → hold the lever
+  (then the beam moves to the keeper) → keeper inside.
+- Full run with the keys (`t33-full`): about 1.2–1.4 min of game time for a player who knows the way. The jam brief asks for
+  6–12 minutes: content length is for later stages, noted in the open-items list.
+
+## Status after 3.3
+Open:
+- Playtests with new players (2.1 lantern within 10 s, 2.2 finds the crate unaided) — not done; can't be automated.
+- Nothing tells the player that Space is the signal. They can only learn it by seeing the keeper tap it at the bridge.
+- The chapter is about 1.5–3 minutes long; the jam brief asks for 6–12.
+- Frame rate measured only in the cloud container (software WebGL). Real-GPU numbers at the five sizes: task 5.1.
+- Stage 4 (look, sound, gestures, replay hints, carved sayings) not started, as planned.
+Known bugs:
+- Tam can walk through the baker and the keeper (they aren't solid).
+- When blown back, Tam flies in a straight line, so in the village he can pass over a low wall on the way to the shelter.
+- Tam slides along walls but not around small posts: walking into the lever post from the east stops him until he steps aside.
+- The camera can glide back and forth if Tam hovers on the line between the alley and the river path (no hysteresis).
+- The keeper answers Space from anywhere on the map with a raised hand, even from the village.
+- One empty frame was once seen in a screenshot just as the automatic resolution changed (canvas resize).

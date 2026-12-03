@@ -3,11 +3,15 @@
 export const GROUND_Y = 1.0;
 export const BRIDGE = { x0: -12, x1: 12, halfWidth: 1.2, deckY: 1.0 };
 // Alcoves on the upwind (north, -z) side of the deck; their back wall blocks the gust.
-export const NICHES = [{ x: 0, halfLen: 1.0, depth: 1.1 }];
+// Three segments of 8 m: west end → niche at -4 → niche at +4 → east end.
+export const NICHES = [{ x: -4, halfLen: 1.0, depth: 1.1 }, { x: 4, halfLen: 1.0, depth: 1.1 }];
+export const RAIL_NICHE = NICHES[1]; // the keeper's middle stop
 export const PAVILION = { x: -15.5, z: -1.6 };
 // The house's door and window are on its south face (facing the camera).
 export const HOUSE = { x: 17.2, z: -1.0, doorX: 16.4, doorZ: 1.0, windowX: 18.3 };
+export const HOOK = { x: 18.3, y: 2.2, z: 1.1 };      // under the dark window: Tam hangs the lantern here
 export const LEVER = { x: 13.6, z: 2.0 };          // east lever (Tam's, for the finale)
+export const WEST_LEVER = { x: -12.9, z: -1.5 };   // the keeper's lever, by the pavilion: he holds it with his other hand
 export const TAM_START = { x: -35.5, z: 20 };
 export const LANTERN = { x: -34.3, z: 20.5 };
 
@@ -35,6 +39,7 @@ export const SOLIDS = [
   rect(-16.6, -14.4, -2.7, -0.5, 'pavilion'),
   rect(15.2, 19.2, -3.0, 1.0, 'house'),
   rect(LEVER.x - 0.2, LEVER.x + 0.2, LEVER.z - 0.2, LEVER.z + 0.2, 'lever'),
+  rect(WEST_LEVER.x - 0.2, WEST_LEVER.x + 0.2, WEST_LEVER.z - 0.2, WEST_LEVER.z + 0.2, 'westlever'),
   rect(CRATE.x - CRATE.half, CRATE.x + CRATE.half, CRATE.z0, CRATE.z1, 'crate'),
 ];
 

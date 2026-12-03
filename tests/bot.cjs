@@ -14,12 +14,13 @@ function bot(page) {
     state,
     async release() { await setKeys(new Set()); },
     // Walk to (x, z). `until` (optional) can stop early. Returns final state.
-    async walkTo(x, z, { tol = 0.2, timeout = 30000 } = {}) {
+    async walkTo(x, z, { tol = 0.2, timeout = 30000, abortIf = null } = {}) {
       const t0 = Date.now();
       for (;;) {
         const s = await state();
         const dx = x - s.x, dz = z - s.z;
         if (Math.abs(dx) <= tol && Math.abs(dz) <= tol) { await setKeys(new Set()); return s; }
+        if (abortIf && abortIf(s)) { await setKeys(new Set()); return { ...s, aborted: true }; }
         if (Date.now() - t0 > timeout) { await setKeys(new Set()); throw new Error(`walkTo(${x}, ${z}) timed out at (${s.x.toFixed(2)}, ${s.z.toFixed(2)})`); }
         const want = new Set();
         if (dx > tol) want.add('ArrowRight'); else if (dx < -tol) want.add('ArrowLeft');

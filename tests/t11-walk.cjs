@@ -17,7 +17,7 @@ const { withGame, check } = require('./helpers.cjs');
       if (i % 10 === 3) { await hold(i % 20 === 3 ? 'ArrowDown' : 'ArrowUp', 700); wiggles++; }
       await page.waitForTimeout(100);
       const p = await pos();
-      if (p.x > -11.8 && p.x < 11.8 && Math.abs(p.x) > 1.2) maxAbsZOnDeck = Math.max(maxAbsZOnDeck, Math.abs(p.z));
+      if (p.x > -11.8 && p.x < 11.8 && Math.abs(Math.abs(p.x) - 4) > 1.2) maxAbsZOnDeck = Math.max(maxAbsZOnDeck, Math.abs(p.z));
       if (p.x > 13) break;
     }
     await k.up('ArrowRight');
