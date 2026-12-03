@@ -6,7 +6,7 @@ const { withGame, check } = require('./helpers.cjs');
     await page.goto(url + '?test');
     await page.waitForFunction(() => window.__frames > 3);
     // Mute: block audio entirely, so only the visuals remain.
-    await page.evaluate(() => { window.AudioContext = undefined; window.webkitAudioContext = undefined; __game.wind.enabled = false; __game.tam.pos.set(-8, 0); });
+    await page.evaluate(() => { window.AudioContext = undefined; window.webkitAudioContext = undefined; __game.skipTo('bridge'); __game.wind.enabled = false; __game.tam.pos.set(-8, 0); });
 
     const watch = page.evaluate(async () => {
       const g = __game, raf = () => new Promise((r) => requestAnimationFrame(r));
