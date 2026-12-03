@@ -21,7 +21,7 @@ const { withGame, check } = require('./helpers.cjs');
       if (trace[i][1] === 'gust' && trace[i - 1][1] !== 'gust') gusts.push(trace[i][0]);
     }
     const leads = gusts.map((g) => g - Math.max(...warns.filter((w) => w < g))).filter((x) => isFinite(x));
-    check('gusts repeat on a fixed pattern', gusts.length >= 2 && Math.abs((gusts[1] - gusts[0]) - 8000) < 150, `gap ${(gusts[1] - gusts[0]).toFixed(0)} ms`);
+    check('gusts repeat on a fixed pattern', gusts.length >= 2 && Math.abs((gusts[1] - gusts[0]) - 8500) < 150, `gap ${(gusts[1] - gusts[0]).toFixed(0)} ms`);
     check('visual warning 1–1.5 s before every gust', leads.length >= 2 && leads.every((l) => l >= 1000 && l <= 1500), leads.map((l) => l.toFixed(0)).join(', ') + ' ms');
     check('cue visible during warning', trace.filter((t) => t[1] === 'warn').every((t) => t[2] > 0));
 
@@ -34,7 +34,7 @@ const { withGame, check } = require('./helpers.cjs');
       const g = __game, raf = () => new Promise((r) => requestAnimationFrame(r));
       g.tam.pos.set(0, -1.6); await raf(); await raf();               // stand in the niche → last shelter
       while (g.wind.phase !== 'lull') await raf();
-      g.wind.t = 5.5 + 1.25 + 1.25 / 2 - 0.02;                          // just before gust peak
+      g.wind.t = 6.0 + 1.25 + 1.25 / 2 - 0.02;                          // just before gust peak
       g.tam.pos.set(6, 0);
       const t0 = performance.now();
       let hitAt = null;
@@ -53,7 +53,7 @@ const { withGame, check } = require('./helpers.cjs');
     const safe = await page.evaluate(async () => {
       const g = __game, raf = () => new Promise((r) => requestAnimationFrame(r));
       const h = g.wind.hits; g.tam.pos.set(0, -1.6);
-      g.wind.t = 5.5 + 1.25 + 0.1;
+      g.wind.t = 6.0 + 1.25 + 0.1;
       for (let i = 0; i < 40; i++) await raf();
       return g.wind.hits - h;
     });

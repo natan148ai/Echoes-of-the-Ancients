@@ -6,6 +6,7 @@ const { withGame, check } = require('./helpers.cjs');
     await page.goto(url + '?test');
     await page.waitForFunction(() => window.__frames > 3);
     const run = (fn) => page.evaluate(fn);
+    const AT_DOOR = ['arrived', 'entering', 'inside'];
 
     // Clean run: Tam holds the lever, no gusts.
     const clean = await run(async () => {
@@ -15,12 +16,12 @@ const { withGame, check } = require('./helpers.cjs');
       await raf();
       g.keeper.go();
       const states = new Set(); let maxOff = 0; const t0 = performance.now();
-      while (performance.now() - t0 < 15000 && g.keeper.state !== 'arrived') {
+      while (performance.now() - t0 < 15000 && !['arrived', 'entering', 'inside'].includes(g.keeper.state)) {
         await raf(); states.add(g.keeper.state);
       }
       return { state: g.keeper.state, ms: performance.now() - t0, states: [...states], x: g.keeper.pos.x };
     });
-    check('clean run: keeper reaches the door', clean.state === 'arrived', `${clean.state} after ${(clean.ms / 1000).toFixed(1)} s, states ${clean.states.join('→')}`);
+    check('clean run: keeper reaches the door', AT_DOOR.includes(clean.state), `${clean.state} after ${(clean.ms / 1000).toFixed(1)} s, states ${clean.states.join('→')}`);
 
     // Gust run: start from the pavilion at the start of a lull.
     await page.goto(url + '?test');
@@ -53,10 +54,10 @@ const { withGame, check } = require('./helpers.cjs');
       while (g.wind.phase !== 'lull') await raf();
       g.keeper.go();
       const t0 = performance.now();
-      while (performance.now() - t0 < 9000 && g.keeper.state !== 'arrived' && g.keeper.state !== 'stopped') await raf();
+      while (performance.now() - t0 < 9000 && !['arrived', 'entering', 'inside', 'stopped'].includes(g.keeper.state)) await raf();
       return g.keeper.state;
     });
-    check('from the niche, a go in a lull reaches the door', second === 'arrived', second);
+    check('from the niche, a go in a lull reaches the door', AT_DOOR.includes(second), second);
     check('no console errors', errors.length === 0, errors.join(' | '));
   });
 })();

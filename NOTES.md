@@ -34,7 +34,7 @@ Assumptions and measurements, as CLAUDE.md asks.
   Tam slides along edges instead of stopping dead. He can never step off; there is no falling state.
 
 ## 1.2
-- Gust cycle (fixed, 8 s): lull 5.5 s → warning 1.25 s → gust 1.25 s.
+- Gust cycle (fixed, 8.5 s): lull 6.0 s → warning 1.25 s → gust 1.25 s.
 - Warning cues: ribbons on three poles start flapping, and leaves stream across the river. (No flame yet: the lamp comes in 2.1.)
 - Shelter = either bank, or inside the niche alcove. "Last shelter" = the last spot where Tam stood sheltered.
 - Gust while exposed (and lever not held) → Tam tumbles back to that spot in 0.75 s along the deck, then can move again.
@@ -46,8 +46,8 @@ Assumptions and measurements, as CLAUDE.md asks.
   Enter again lets go and the sway eases back.
 
 ## 1.4
-- Rail: pavilion (west bank) → middle niche → house door, as a fixed polyline. Speed 3 m/s:
-  pavilion→niche ≈ 15 m (5 s), niche→door ≈ 16 m (5.3 s). The full 31 m does not fit in one 5.5 s lull,
+- Rail: pavilion (west bank) → middle niche → house door, as a fixed polyline. Speed 3.6 m/s:
+  pavilion→niche ≈ 15 m (4.2 s), niche→door ≈ 16 m (4.45 s). The full 31 m does not fit in one 6 s lull,
   so in play the keeper normally crosses in two hops: pavilion → niche (gust passes) → door.
 - States: waiting, walking, stopped (sheltering after a gust warning), arrived (at the door).
 - He takes cover at the nearest of the three rail points when a gust warning starts while he walks,
@@ -59,3 +59,11 @@ Assumptions and measurements, as CLAUDE.md asks.
   at Tam's feet (long beat = bigger, slower ring). Locked for 1.5 s, so a fast double press fires once.
 - When the signal ends, the keeper raises his hand for 1.4 s (always), and sets off if the bridge is held.
 - Without audio (no AudioContext) the rings and hand still work: tested by removing AudioContext.
+
+## 1.6
+- After "arrived" he steps through the door (x = 15.2) and disappears. At the exact frame he crosses it,
+  a tune starts: the signal (E E C-long) followed by 7 more notes, all generated with Web Audio.
+- Fixes found by the 1.6 run: (a) if a gust warning came just as he reached the door he was marked "stopped" there
+  instead of going in; reaching the door now always counts. (b) At 3 m/s the niche→door hop (5.3 s) could never fit
+  in what was left of a 5.5 s lull after the 0.75 s signal. Now 3.6 m/s and a 6 s lull: ~0.8 s of slack,
+  so the player has to signal promptly once a gust has passed.

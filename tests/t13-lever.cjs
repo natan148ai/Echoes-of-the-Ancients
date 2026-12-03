@@ -30,7 +30,7 @@ const { withGame, check } = require('./helpers.cjs');
     const pushed = await page.evaluate(async () => {
       const g = __game, raf = () => new Promise((r) => requestAnimationFrame(r));
       const h = g.wind.hits, keep = g.tam.pos.clone();
-      g.tam.pos.set(6, 0); g.wind.t = 5.5 + 1.25 + 0.3;
+      g.tam.pos.set(6, 0); g.wind.t = 6.0 + 1.25 + 0.3;
       for (let i = 0; i < 30; i++) await raf();
       const n = g.wind.hits - h; g.tam.pos.copy(keep); return n;
     });

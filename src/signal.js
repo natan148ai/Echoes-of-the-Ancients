@@ -5,11 +5,11 @@ export const BEATS = [{ at: 0, len: 0.14 }, { at: 0.3, len: 0.14 }, { at: 0.6, l
 const LOCK = 1.5; // seconds before the next signal can start (blocks double presses)
 
 let ctx = null;
-function tone(freq, len) {
+function tone(freq, len, when = 0) {
   try {
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();
-    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
     o.type = 'triangle'; o.frequency.value = freq;
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(0.25, t + 0.01);
@@ -19,7 +19,17 @@ function tone(freq, len) {
     o.start(t); o.stop(t + len + 0.02);
   } catch (e) { /* no audio: the rings still show the signal */ }
 }
-export const audio = { tone, get ctx() { return ctx; } };
+// The signal (short-short-long) grows into a short tune.
+const MELODY = [
+  [659, 0.14], [659, 0.14], [523, 0.55],                 // the signal itself
+  [587, 0.28], [659, 0.28], [784, 0.55], [698, 0.28], [659, 0.28], [587, 0.28], [523, 1.1],
+];
+function melody() {
+  let at = 0;
+  for (const [f, len] of MELODY) { tone(f, len, at); at += len + 0.16; }
+  return at;
+}
+export const audio = { tone, melody, get ctx() { return ctx; } };
 
 export function createSignal(scene) {
   const geo = new THREE.RingGeometry(0.85, 1.0, 40);

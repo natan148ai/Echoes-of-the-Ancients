@@ -10,7 +10,7 @@ const SEG = RAIL.slice(1).map((p, i) => p.distanceTo(RAIL[i]));
 const ARC = SEG.reduce((a, l) => (a.push(a[a.length - 1] + l), a), [0]);
 export const STATIONS = { pavilion: 0, niche: ARC[3], door: ARC[ARC.length - 1] };
 const SHELTERS = [STATIONS.pavilion, STATIONS.niche, STATIONS.door];
-const SPEED = 3.0;
+const SPEED = 3.6;
 
 function pointAt(s) {
   for (let i = 0; i < SEG.length; i++) {
@@ -41,7 +41,8 @@ export function createKeeper(scene) {
     mesh, shoulder,
     s: STATIONS.pavilion,
     target: STATIONS.pavilion,
-    state: 'waiting',      // waiting | walking | stopped | arrived | inside
+    state: 'waiting',      // waiting | walking | stopped | arrived | entering | inside
+    onThreshold: null,     // called once when he crosses the doorway
     handT: 0,              // seconds left with the hand raised
     get pos() { return pointAt(keeper.s); },
     // Heard the signal: raise a hand; set off if the bridge is held.
@@ -72,8 +73,9 @@ export function createKeeper(scene) {
           mesh.rotation.y = Math.atan2(-(b.y - a.y), b.x - a.x);
         }
         if (keeper.s === keeper.target) {
-          if (keeper.coverPending) { keeper.state = 'stopped'; keeper.coverPending = false; }
-          else keeper.state = keeper.target === STATIONS.door ? 'arrived' : 'waiting';
+          const atDoor = keeper.target === STATIONS.door;
+          keeper.state = atDoor ? 'arrived' : keeper.coverPending ? 'stopped' : 'waiting';
+          keeper.coverPending = false;
         }
       }
       if (keeper.state === 'stopped' || keeper.state === 'waiting') {
@@ -84,6 +86,18 @@ export function createKeeper(scene) {
         diff = Math.atan2(Math.sin(diff), Math.cos(diff));
         mesh.rotation.y += diff * Math.min(1, dt * 6);
       }
+      if (keeper.state === 'arrived') { keeper.state = 'entering'; keeper.enterX = 0; }
+      if (keeper.state === 'entering') {
+        // Step through the door (it faces west at x = 15.2) and disappear inside.
+        keeper.enterX += 1.6 * dt;
+        mesh.rotation.y = 0;
+        const x = 14.9 + keeper.enterX;
+        if (x >= 15.2 && !keeper.crossed) { keeper.crossed = true; keeper.onThreshold && keeper.onThreshold(); }
+        if (x >= 15.9) { keeper.state = 'inside'; mesh.visible = false; }
+        mesh.position.set(x, 1.0, -1.0);
+        return;
+      }
+      if (keeper.state === 'inside') return;
       keeper.handT = Math.max(0, keeper.handT - dt);
       const armTarget = keeper.handT > 0 ? -2.9 : 0;
       shoulder.rotation.x += (armTarget - shoulder.rotation.x) * Math.min(1, dt * 12);

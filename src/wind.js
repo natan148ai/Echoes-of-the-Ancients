@@ -3,7 +3,7 @@ import { BRIDGE, NICHE } from './layout.js';
 import { mat } from './world.js';
 
 // Fixed gust pattern: lull → warning (1.25 s) → gust (1.25 s), repeating.
-export const PATTERN = { lull: 5.5, warn: 1.25, gust: 1.25 };
+export const PATTERN = { lull: 6.0, warn: 1.25, gust: 1.25 };
 const CYCLE = PATTERN.lull + PATTERN.warn + PATTERN.gust;
 const BLOWN_TIME = 0.75; // seconds to carry Tam back to shelter (< 1 s)
 
@@ -35,6 +35,7 @@ export function createWind(scene) {
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
 
   const wind = {
+    pattern: PATTERN,
     enabled: true,
     t: 0,               // time within the cycle
     phase: 'lull',
