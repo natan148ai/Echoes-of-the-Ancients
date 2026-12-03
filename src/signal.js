@@ -4,35 +4,72 @@ import * as THREE from 'three';
 export const BEATS = [{ at: 0, len: 0.14 }, { at: 0.3, len: 0.14 }, { at: 0.6, len: 0.55 }];
 const LOCK = 1.5; // seconds before the next signal can start (blocks double presses)
 
-let ctx = null;
+// All sound is generated with Web Audio (no files). Everything goes through one master gain, so M mutes all of it.
+let ctx = null, master = null, windBed = null;
+const state = { muted: false, toneLog: 0 };
+function ensure() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = state.muted ? 0 : 1; master.connect(ctx.destination);
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
 function tone(freq, len, when = 0, type = 'triangle', vol = 0.25) {
   try {
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume();
+    ensure(); state.toneLog++;
     const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type; o.frequency.value = freq;
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(vol, t + Math.min(0.08, len / 3));
     g.gain.setValueAtTime(vol, t + len - 0.04);
     g.gain.linearRampToValueAtTime(0, t + len);
-    o.connect(g).connect(ctx.destination);
+    o.connect(g).connect(master);
     o.start(t); o.stop(t + len + 0.02);
   } catch (e) { /* no audio: the rings still show the signal */ }
 }
-// The signal (short-short-long) grows into a short tune.
+// The signal (short-short-long) grows into a short tune, in layers: the tune, a low root under each phrase,
+// and a soft upper harmony that joins on the second phrase.
 const MELODY = [
   [659, 0.14], [659, 0.14], [523, 0.55],                 // the signal itself
   [587, 0.28], [659, 0.28], [784, 0.55], [698, 0.28], [659, 0.28], [587, 0.28], [523, 1.1],
 ];
+const ROOTS = [[131, 0, 1.4], [147, 1.4, 1.5], [131, 2.9, 2.2]];   // [freq, start, length]
 function melody() {
   let at = 0;
-  for (const [f, len] of MELODY) { tone(f, len, at); at += len + 0.16; }
+  const starts = [];
+  for (const [f, len] of MELODY) { tone(f, len, at); starts.push(at); at += len + 0.16; }
+  for (const [f, s0, len] of ROOTS) tone(f, len, s0, 'sine', 0.16);
+  for (let i = 6; i < MELODY.length; i++) tone(MELODY[i][0] * 1.25, MELODY[i][1], starts[i], 'sine', 0.08);   // a third above
   return at;
 }
 // The baker's answer: a low hum of three notes.
 const HUM = [[196, 0.35], [220, 0.35], [247, 0.6]];
 function hum() { let at = 0; for (const [f, len] of HUM) { tone(f, len, at, 'sine', 0.18); at += len; } }
-export const audio = { tone, melody, hum, get ctx() { return ctx; } };
+// Wind: looped noise through a band-pass filter; loudness and pitch follow the gust intensity.
+function wind(intensity) {
+  if (!ctx) return;
+  try {
+    if (!windBed) {
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.Q.value = 0.8;
+      const gain = ctx.createGain(); gain.gain.value = 0;
+      src.connect(filter).connect(gain).connect(master); src.start();
+      windBed = { filter, gain };
+    }
+    const t = ctx.currentTime;
+    windBed.gain.gain.setTargetAtTime(0.015 + 0.22 * intensity, t, 0.15);
+    windBed.filter.frequency.setTargetAtTime(300 + 900 * intensity, t, 0.2);
+  } catch (e) { /* no audio */ }
+}
+function setMuted(m) {
+  state.muted = m;
+  if (master) master.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.05);
+}
+export const audio = { tone, melody, hum, wind, setMuted, ensure, state,
+  get muted() { return state.muted; }, get ctx() { return ctx; }, get windGain() { return windBed ? windBed.gain.gain.value : 0; } };
 
 export function createSignal(scene) {
   const geo = new THREE.RingGeometry(0.85, 1.0, 40);

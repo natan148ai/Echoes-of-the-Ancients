@@ -181,3 +181,9 @@ Simplest set to reach ~6 min: 1 + 2 + 5. With 3 and 4 as well: ~7–8 min.
 - Assumptions: village block tops alternate warm roofs and green garden tops (one in three is a roof), so the
   fixed village isn't one colour. Light things (lit window, lantern flame, signal rings, guide beam) stay warm in both states.
 
+## 4.2 Sound (test: t43-sound, and the full run played muted: MUTED=1 node tests/t33-full.cjs)
+- Everything is generated with Web Audio, no sound files: wind (filtered noise whose loudness and pitch follow the gust),
+  the signal taps, the baker's hum, and the closing tune in three layers (tune, low roots, a soft harmony on the second phrase).
+- Assumption: M toggles mute (the brief names no key). A small corner label shows "M · sound on/off".
+- Sound starts on the first key press (browsers allow audio only after a gesture).
+- Every sound has a visual twin (gust cues, light rings, raised hands), so the game reads the same muted.

@@ -106,6 +106,16 @@ blob(scene, 1.3, () => ({ x: tam.pos.x, y: onFloor(tam.pos.x, tam.pos.y), z: tam
 blob(scene, 1.5, () => (keeper.state === 'inside' ? null : { x: keeper.pos.x, y: onFloor(keeper.pos.x, keeper.pos.y), z: keeper.pos.y }));
 blob(scene, 1.4, () => ({ x: baker.mesh.baker.position.x, y: 1, z: baker.mesh.baker.position.z }));
 blob(scene, 3.4, () => ({ x: baker.pos.x, y: 1, z: baker.pos.y }));
+// Sound: starts with the first key (browsers need a gesture); M toggles mute. A small corner label shows the state.
+const soundTag = document.createElement('div');
+soundTag.id = 'sound';
+soundTag.style.cssText = 'position:fixed;right:14px;bottom:10px;font:13px system-ui,sans-serif;color:#f3e6c8;opacity:.55;pointer-events:none';
+const showSound = () => { soundTag.textContent = audio.muted ? 'M · sound off' : 'M · sound on'; };
+showSound(); document.body.appendChild(soundTag);
+window.addEventListener('keydown', (e) => {
+  try { audio.ensure(); } catch (err) { /* no audio */ }
+  if (e.code === 'KeyM' && !e.repeat) { audio.setMuted(!audio.muted); showSound(); }
+});
 const perf = createPerf(renderer, camera);
 if (perf.stressMesh) scene.add(perf.stressMesh);
 
@@ -129,6 +139,7 @@ const game = { renderer, scene, camera, world, bridge, tam, baker, wind, lever, 
   },
 };
 game.look = look;
+game.audio = audio;
 // Debug/screenshot helper: show the fixed (coloured) world at once.
 game.debugFixAll = () => { look.fixAll(); look.update(10); };
 window.__game = game;
@@ -154,6 +165,7 @@ renderer.setAnimationLoop(() => {
     keeper.handT = 0.9;
   }
   signal.update(dt, presses, tam);
+  audio.wind(wind.enabled ? wind.intensity : 0);
   spaceHint.update(dt, new THREE.Vector3(keeper.pos.x, 3.3, keeper.pos.y),
     keeper.state !== 'inside' && Math.hypot(tam.pos.x - keeper.pos.x, tam.pos.y - keeper.pos.y) < 7, presses.includes('Space'));
   guide.update(dt);
