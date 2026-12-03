@@ -11,3 +11,8 @@ Assumptions and measurements, as CLAUDE.md asks.
 - `base` in `vite.config.js` is `/Echoes-of-the-Ancients/` (repo name, for GitHub Pages).
   So `dist/` must be served from that path (e.g. `npm run preview`); opening `dist/index.html` as a file does not work
   (ES modules are blocked on `file://` anyway).
+
+## 0.2
+- `.github/workflows/deploy.yml` builds and deploys `dist/` to GitHub Pages on every push to `main` (and by hand: Actions → Run workflow).
+- Needs, once, in the repo settings: Settings → Pages → Build and deployment → Source = **GitHub Actions**.
+- Expected URL: https://natan148ai.github.io/Echoes-of-the-Ancients/
