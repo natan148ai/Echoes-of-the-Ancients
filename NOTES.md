@@ -137,3 +137,18 @@ Assumptions and measurements, as CLAUDE.md asks.
   (then the beam moves to the keeper) → keeper inside.
 - Full run with the keys (`t33-full`): about 1.2–1.4 min of game time for a player who knows the way. The jam brief asks for
   6–12 minutes: content length is for later stages, noted in the open-items list.
+
+## Status after 3.3
+Open:
+- Playtests with new players (2.1 lantern within 10 s, 2.2 finds the crate unaided) — not done; can't be automated.
+- Nothing tells the player that Space is the signal. They can only learn it by seeing the keeper tap it at the bridge.
+- The chapter is about 1.5–3 minutes long; the jam brief asks for 6–12.
+- Frame rate measured only in the cloud container (software WebGL). Real-GPU numbers at the five sizes: task 5.1.
+- Stage 4 (look, sound, gestures, replay hints, carved sayings) not started, as planned.
+Known bugs:
+- Tam can walk through the baker and the keeper (they aren't solid).
+- When blown back, Tam flies in a straight line, so in the village he can pass over a low wall on the way to the shelter.
+- Tam slides along walls but not around small posts: walking into the lever post from the east stops him until he steps aside.
+- The camera can glide back and forth if Tam hovers on the line between the alley and the river path (no hysteresis).
+- The keeper answers Space from anywhere on the map with a raised hand, even from the village.
+- One empty frame was once seen in a screenshot just as the automatic resolution changed (canvas resize).
