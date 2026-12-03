@@ -1,0 +1,69 @@
+# NOTES
+
+Assumptions and measurements, as CLAUDE.md asks.
+
+## Tests
+- Each task's finish test is a Playwright script in `tests/` (run with `node tests/<file>.cjs` after `npm run build`).
+  They serve `dist/` with `vite preview` at `http://localhost:4173/Echoes-of-the-Ancients/`.
+- Tests read game state through `window.__game` (a debug handle). It changes nothing in play.
+
+## 0.1
+- `base` in `vite.config.js` is `/Echoes-of-the-Ancients/` (repo name, for GitHub Pages).
+  So `dist/` must be served from that path (e.g. `npm run preview`); opening `dist/index.html` as a file does not work
+  (ES modules are blocked on `file://` anyway).
+
+## 0.2
+- `.github/workflows/deploy.yml` builds and deploys `dist/` to GitHub Pages on every push to `main` (and by hand: Actions → Run workflow).
+- Needs, once, in the repo settings: Settings → Pages → Build and deployment → Source = **GitHub Actions**.
+- Expected URL: https://natan148ai.github.io/Echoes-of-the-Ancients/
+
+## 0.3
+- The camera is orthographic, fixed, ~40° down, no yaw. It fits the box `PLAY_BOUNDS` (layout.js) with 4% margin;
+  on wider/taller screens the extra space shows background (no cropping).
+
+## 0.4
+- F3 toggles a meter: fps (last second), median (last 30 s), resolution %.
+- Every second: fps < 45 → pixel ratio ×0.8 (floor 35%). fps > 57 for 4 s in a row → ×1.1 back up to 100%.
+- `?stress=N` (debug only) adds a costly full-screen shader to fake a slow GPU.
+- Measured in the cloud container (software WebGL, no GPU): plain scene at 1080p settles at 80% res, ~57 fps.
+  With `?stress=8` fps falls to 15, res drops to 45%, fps back to 53. With `?stress=15`: 11 → 57 fps at 35%.
+
+## 1.1
+- Arrows map to screen directions: Up = away from camera (-z), Right = +x along the bridge.
+- Walkable ground = both banks + deck between the rails + the niche alcove. Pavilion, house and lever post are solid.
+  Tam slides along edges instead of stopping dead. He can never step off; there is no falling state.
+
+## 1.2
+- Gust cycle (fixed, 8.5 s): lull 6.0 s → warning 1.25 s → gust 1.25 s.
+- Warning cues: ribbons on three poles start flapping, and leaves stream across the river. (No flame yet: the lamp comes in 2.1.)
+- Shelter = either bank, or inside the niche alcove. "Last shelter" = the last spot where Tam stood sheltered.
+- Gust while exposed (and lever not held) → Tam tumbles back to that spot in 0.75 s along the deck, then can move again.
+- Phase 1 has ONE niche (middle of the bridge) so the keeper's rail has its middle point; 3.2 will make three segments/two niches.
+
+## 1.3
+- The lever stands on the east bank, by the study house (where Tam holds the bridge for the keeper in the finale).
+- Enter within 1.5 m grabs it: Tam snaps to the handle and can't walk; the sway eases to zero in ~2 s; gusts don't push.
+  Enter again lets go and the sway eases back.
+
+## 1.4
+- Rail: pavilion (west bank) → middle niche → house door, as a fixed polyline. Speed 3.6 m/s:
+  pavilion→niche ≈ 15 m (4.2 s), niche→door ≈ 16 m (4.45 s). The full 31 m does not fit in one 6 s lull,
+  so in play the keeper normally crosses in two hops: pavilion → niche (gust passes) → door.
+- States: waiting, walking, stopped (sheltering after a gust warning), arrived (at the door).
+- He takes cover at the nearest of the three rail points when a gust warning starts while he walks,
+  or when the bridge is no longer held. Assumption: he only sets off while the bridge is held (story: Tam holds it for him).
+- When waiting or stopped he turns to face Tam.
+
+## 1.5
+- Space → beats at 0, 0.3, 0.6 s (0.14, 0.14, 0.55 s long). Each beat: a generated triangle-wave tone + a ring of light
+  at Tam's feet (long beat = bigger, slower ring). Locked for 1.5 s, so a fast double press fires once.
+- When the signal ends, the keeper raises his hand for 1.4 s (always), and sets off if the bridge is held.
+- Without audio (no AudioContext) the rings and hand still work: tested by removing AudioContext.
+
+## 1.6
+- After "arrived" he steps through the door (x = 15.2) and disappears. At the exact frame he crosses it,
+  a tune starts: the signal (E E C-long) followed by 7 more notes, all generated with Web Audio.
+- Fixes found by the 1.6 run: (a) if a gust warning came just as he reached the door he was marked "stopped" there
+  instead of going in; reaching the door now always counts. (b) At 3 m/s the niche→door hop (5.3 s) could never fit
+  in what was left of a 5.5 s lull after the 0.75 s signal. Now 3.6 m/s and a 6 s lull: ~0.8 s of slack,
+  so the player has to signal promptly once a gust has passed.

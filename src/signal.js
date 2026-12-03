@@ -1,0 +1,70 @@
+import * as THREE from 'three';
+
+// Space: short-short-long. Each beat is a tone (Web Audio, generated) plus a ring of light at Tam's feet.
+export const BEATS = [{ at: 0, len: 0.14 }, { at: 0.3, len: 0.14 }, { at: 0.6, len: 0.55 }];
+const LOCK = 1.5; // seconds before the next signal can start (blocks double presses)
+
+let ctx = null;
+function tone(freq, len, when = 0) {
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.25, t + 0.01);
+    g.gain.setValueAtTime(0.25, t + len - 0.04);
+    g.gain.linearRampToValueAtTime(0, t + len);
+    o.connect(g).connect(ctx.destination);
+    o.start(t); o.stop(t + len + 0.02);
+  } catch (e) { /* no audio: the rings still show the signal */ }
+}
+// The signal (short-short-long) grows into a short tune.
+const MELODY = [
+  [659, 0.14], [659, 0.14], [523, 0.55],                 // the signal itself
+  [587, 0.28], [659, 0.28], [784, 0.55], [698, 0.28], [659, 0.28], [587, 0.28], [523, 1.1],
+];
+function melody() {
+  let at = 0;
+  for (const [f, len] of MELODY) { tone(f, len, at); at += len + 0.16; }
+  return at;
+}
+export const audio = { tone, melody, get ctx() { return ctx; } };
+
+export function createSignal(scene) {
+  const geo = new THREE.RingGeometry(0.85, 1.0, 40);
+  const rings = [];
+  const signal = {
+    t: Infinity, count: 0, fired: 0, rings,
+    get busy() { return signal.t < LOCK; },
+    onDone: null,
+    update(dt, presses, tam) {
+      if (presses.includes('Space') && !signal.busy) { signal.t = 0; signal.fired = 0; signal.count++; }
+      if (signal.t < LOCK) {
+        const prev = signal.t;
+        signal.t += dt;
+        while (signal.fired < BEATS.length && signal.t >= BEATS[signal.fired].at) {
+          const b = BEATS[signal.fired++];
+          const long = b.len > 0.3;
+          tone(long ? 523 : 659, b.len);
+          const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xf3e6c8, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+          m.rotation.x = -Math.PI / 2;
+          m.position.set(tam.pos.x, tam.mesh.position.y + 0.06, tam.pos.y);
+          m.userData = { age: 0, life: long ? 1.3 : 0.7, grow: long ? 3.2 : 1.8 };
+          scene.add(m); rings.push(m);
+        }
+        const end = BEATS[2].at + BEATS[2].len;
+        if (prev < end && signal.t >= end && signal.onDone) signal.onDone();
+      }
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const r = rings[i], u = r.userData;
+        u.age += dt;
+        const k = u.age / u.life;
+        r.scale.setScalar(0.4 + k * u.grow);
+        r.material.opacity = Math.max(0, 1 - k);
+        if (k >= 1) { scene.remove(r); r.material.dispose(); rings.splice(i, 1); }
+      }
+    },
+  };
+  return signal;
+}
