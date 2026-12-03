@@ -1,21 +1,31 @@
 import * as THREE from 'three';
-import { BRIDGE, NICHE } from './layout.js';
+import { BRIDGE, NICHES, EXPOSED } from './layout.js';
 import { mat } from './world.js';
 
-// Fixed gust pattern: lull → warning (1.25 s) → gust (1.25 s), repeating.
+// Fixed gust pattern: lull → warning (1.25 s) → gust (1.25 s), repeating. Wind blows from the north (toward +z).
 export const PATTERN = { lull: 6.0, warn: 1.25, gust: 1.25 };
 const CYCLE = PATTERN.lull + PATTERN.warn + PATTERN.gust;
 const BLOWN_TIME = 0.75; // seconds to carry Tam back to shelter (< 1 s)
 
-export function inShelter(x, z) {
-  if (x < BRIDGE.x0 || x > BRIDGE.x1) return true;                                   // banks
-  return Math.abs(x - NICHE.x) < NICHE.halfLen && z < -BRIDGE.halfWidth + 0.15;       // inside the niche
+const inside = (r, x, z) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
+export const inNiche = (x, z) => NICHES.some((n) => Math.abs(x - n.x) < n.halfLen && z < -BRIDGE.halfWidth + 0.15);
+
+// Extra shelters inside exposed ground: objects with contains(x, z) and, if they move, anchor() → Vector2.
+export const shelters = [];
+
+export function shelterAt(x, z) {
+  if (inNiche(x, z)) return { id: 'niche' };
+  for (const s of shelters) if (s.contains(x, z)) return s;
+  if (!EXPOSED.some((r) => inside(r, x, z))) return { id: 'ground' };
+  return null;
 }
+export const inShelter = (x, z) => !!shelterAt(x, z);
 
 export function createWind(scene) {
-  // Cue 1: ribbons on posts (bridge ends + niche).
+  // Cue 1: ribbons on posts (bridge ends, niches, lane, alley).
   const ribbons = [];
-  for (const [x, z] of [[BRIDGE.x0, -BRIDGE.halfWidth - 0.1], [BRIDGE.x1, -BRIDGE.halfWidth - 0.1], [NICHE.x + NICHE.halfLen + 0.1, -BRIDGE.halfWidth - 0.2]]) {
+  const posts = [[BRIDGE.x0, -BRIDGE.halfWidth - 0.1], [BRIDGE.x1, -BRIDGE.halfWidth - 0.1], ...NICHES.map((n) => [n.x + n.halfLen + 0.1, -BRIDGE.halfWidth - 0.2]), [-29, 18.6], [-18.6, 12]];
+  for (const [x, z] of posts) {
     const pole = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.4, 0.08), mat(0x3f4a57));
     pole.position.set(x, 2.6, z);
     scene.add(pole);
@@ -27,26 +37,33 @@ export function createWind(scene) {
     scene.add(pivot);
     ribbons.push(pivot);
   }
-  // Cue 2: leaves streaming across the river toward the camera.
-  const N = 60;
+  // Cue 2: leaves streaming toward the camera over the whole map.
+  const N = 120;
   const leaves = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.03, 0.1), mat(0xc9ced4), N);
-  const seeds = Array.from({ length: N }, () => ({ x: (Math.random() - 0.5) * 32, y: 1.4 + Math.random() * 2.5, z: Math.random() * 10, s: 0.7 + Math.random() * 0.6 }));
+  const seeds = Array.from({ length: N }, () => ({ x: -38 + Math.random() * 58, y: 1.4 + Math.random() * 2.5, z: -6 + Math.random() * 32, s: 0.7 + Math.random() * 0.6 }));
   scene.add(leaves);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
 
   const wind = {
     pattern: PATTERN,
-    enabled: true,
+    enabled: false,     // calm until the lantern is taken
     t: 0,               // time within the cycle
     phase: 'lull',
     intensity: 0,       // 0..1 visual strength
     blown: null,        // active knock-back animation
-    lastShelter: new THREE.Vector2(),
+    last: { pos: new THREE.Vector2(), ref: null, offset: new THREE.Vector2() },
     hits: 0,
     get timeToGust() { return wind.phase === 'gust' ? 0 : PATTERN.lull + PATTERN.warn - wind.t; },
+    get lastShelter() { return wind.shelterPoint(); },
+    // Start the cycle so that the first warning begins `warnIn` seconds from now.
+    start(warnIn) { wind.enabled = true; wind.t = Math.max(0, PATTERN.lull - warnIn); },
+    shelterPoint() {
+      const L = wind.last;
+      return L.ref && L.ref.anchor ? L.ref.anchor().add(L.offset) : L.pos.clone();
+    },
 
-    update(dt, tam, bridge) {
-      wind.t = (wind.t + dt) % CYCLE;
+    update(dt, tam) {
+      if (wind.enabled) wind.t = (wind.t + dt) % CYCLE;
       const t = wind.t;
       if (!wind.enabled) { wind.phase = 'lull'; wind.intensity = 0; }
       else if (t < PATTERN.lull) { wind.phase = 'lull'; wind.intensity = 0; }
@@ -55,23 +72,28 @@ export function createWind(scene) {
 
       // Shelter bookkeeping and knock-back.
       const p = tam.pos;
-      if (!wind.blown && inShelter(p.x, p.y)) wind.lastShelter.copy(p);
-      if (!wind.blown && wind.phase === 'gust' && !bridge.held && !inShelter(p.x, p.y)) {
-        const S = wind.lastShelter.clone();
-        const W = new THREE.Vector2(S.x, THREE.MathUtils.clamp(p.y, -BRIDGE.halfWidth + 0.3, BRIDGE.halfWidth - 0.3));
-        wind.blown = { path: [p.clone(), W, S], t: 0, startedAt: performance.now() };
+      if (!wind.blown) {
+        const s = shelterAt(p.x, p.y);
+        if (s) {
+          wind.last.ref = s.anchor ? s : null;
+          if (s.anchor) wind.last.offset.copy(p).sub(s.anchor()); else wind.last.pos.copy(p);
+        }
+      }
+      if (!wind.blown && wind.phase === 'gust' && !tam.holding && !inShelter(p.x, p.y)) {
+        wind.blown = { from: p.clone(), t: 0, startedAt: performance.now() };
         tam.frozen = true; tam.blownBack = true;
         wind.hits++;
       }
       if (wind.blown) {
         const b = wind.blown;
-        b.t += dt / BLOWN_TIME;
-        const [A, W, S] = b.path;
-        const l1 = A.distanceTo(W), l2 = W.distanceTo(S), L = l1 + l2 || 1;
-        const d = Math.min(1, b.t) * L;
-        if (d <= l1) p.lerpVectors(A, W, l1 ? d / l1 : 1); else p.lerpVectors(W, S, l2 ? (d - l1) / l2 : 1);
-        tam.mesh.rotation.z = Math.sin(Math.min(1, b.t) * Math.PI) * 0.6; // tumble
-        if (b.t >= 1) { wind.blown = null; tam.frozen = false; tam.blownBack = false; tam.mesh.rotation.z = 0; wind.lastReturnMs = performance.now() - b.startedAt; }
+        b.t = Math.min(1, b.t + dt / BLOWN_TIME);
+        const S = wind.shelterPoint();
+        const k = b.t * b.t * (3 - 2 * b.t);
+        p.lerpVectors(b.from, S, k);
+        // Carried by the wind: a hop and a tumble.
+        tam.mesh.position.set(p.x, 1.0 + Math.sin(b.t * Math.PI) * 1.2, p.y);
+        tam.mesh.rotation.z = Math.sin(b.t * Math.PI) * 0.8;
+        if (b.t >= 1) { wind.blown = null; tam.frozen = tam.holding; tam.blownBack = false; tam.mesh.rotation.z = 0; wind.lastReturnMs = performance.now() - b.startedAt; }
       }
 
       // Cues.
@@ -82,15 +104,17 @@ export function createWind(scene) {
         ribbons[i].rotation.y = f * 0.5;
       }
       leaves.visible = wind.intensity > 0;
-      for (let i = 0; i < N; i++) {
-        const s = seeds[i];
-        s.z += dt * s.s * 14 * wind.intensity;
-        if (s.z > 6) s.z -= 12;
-        e.set(now * 3 * s.s, now * 2 + i, 0);
-        m4.compose(new THREE.Vector3(s.x, s.y + Math.sin(now * 4 + i) * 0.2, s.z - 1), q.setFromEuler(e), new THREE.Vector3(1, 1, 1));
-        leaves.setMatrixAt(i, m4);
+      if (leaves.visible) {
+        for (let i = 0; i < N; i++) {
+          const s = seeds[i];
+          s.z += dt * s.s * 14 * wind.intensity;
+          if (s.z > 26) s.z -= 32;
+          e.set(now * 3 * s.s, now * 2 + i, 0);
+          m4.compose(new THREE.Vector3(s.x, s.y + Math.sin(now * 4 + i) * 0.2, s.z), q.setFromEuler(e), new THREE.Vector3(1, 1, 1));
+          leaves.setMatrixAt(i, m4);
+        }
+        leaves.instanceMatrix.needsUpdate = true;
       }
-      leaves.instanceMatrix.needsUpdate = true;
     },
   };
   return wind;

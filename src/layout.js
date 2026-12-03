@@ -1,12 +1,53 @@
-// World layout. The bridge runs along x. All numbers in metres.
+// World layout. x = east, z = south (toward the camera). Metres. Ground top is y = 1.
+// Route: yard (opening) → lane (crate) → alley (baker's cart) → river path (curve) → pavilion → bridge → study house.
+export const GROUND_Y = 1.0;
 export const BRIDGE = { x0: -12, x1: 12, halfWidth: 1.2, deckY: 1.0 };
-export const NICHE = { x: 0, halfLen: 1.0, depth: 1.1 }; // alcove on the far (-z) side of the deck
-export const WEST_BANK = { x0: -20, x1: -12, z0: -4, z1: 4 };
-export const EAST_BANK = { x0: 12, x1: 20, z0: -4, z1: 4 };
+// Alcoves on the upwind (north, -z) side of the deck; their back wall blocks the gust.
+export const NICHES = [{ x: 0, halfLen: 1.0, depth: 1.1 }];
 export const PAVILION = { x: -15.5, z: -1.6 };
-export const HOUSE = { x: 17.2, z: -1.0, doorX: 15.2 };
-export const LEVER = { x: 13.6, z: 2.0 };
-export const TAM_START = { x: -17, z: 1.0 };
+// The house's door and window are on its south face (facing the camera).
+export const HOUSE = { x: 17.2, z: -1.0, doorX: 16.4, doorZ: 1.0, windowX: 18.3 };
+export const LEVER = { x: 13.6, z: 2.0 };          // east lever (Tam's, for the finale)
+export const TAM_START = { x: -35.5, z: 20 };
+export const LANTERN = { x: -34.3, z: 20.5 };
 
-// Everything the player must always see (used to fit the camera).
-export const PLAY_BOUNDS = { min: [-20, 0, -5], max: [20, 5, 5] };
+const rect = (x0, x1, z0, z1, name) => ({ x0, x1, z0, z1, name });
+// Walking surfaces (outer edges are walls; Tam keeps his radius inside the union).
+export const AREAS = [
+  rect(-38, -31, 16, 24, 'yard'),
+  rect(-31, -18.5, 18.5, 21.5, 'lane'),
+  rect(-21.5, -18.5, 6, 21.5, 'alley'),
+  rect(-24.5, -21.5, 6.8, 9.2, 'recess'),          // the baker's doorway off the alley
+  rect(-21.5, -12, 4.5, 7.5, 'riverpath'),
+  rect(-17.5, -11.9, -3.5, 7.5, 'plaza'),           // west bridge head, by the pavilion
+  rect(BRIDGE.x0 - 0.2, BRIDGE.x1 + 0.2, -BRIDGE.halfWidth, BRIDGE.halfWidth, 'deck'),
+  rect(11.9, 19.5, -3.5, 3.5, 'eastbank'),
+];
+export function nicheArea(n) { return rect(n.x - n.halfLen, n.x + n.halfLen, -BRIDGE.halfWidth - n.depth + 0.15, -BRIDGE.halfWidth + 0.01, 'niche'); }
+
+// Fixed solids (Tam's radius is added in tam.js).
+export const SOLIDS = [
+  rect(-16.6, -14.4, -2.7, -0.5, 'pavilion'),
+  rect(15.2, 19.2, -3.0, 1.0, 'house'),
+  rect(LEVER.x - 0.2, LEVER.x + 0.2, LEVER.z - 0.2, LEVER.z + 0.2, 'lever'),
+];
+
+// Where the gust can reach you. Everywhere else is sheltered.
+export const EXPOSED = [
+  rect(-31, -23, 18.5, 21.5, 'lane'),
+  rect(-21.5, -18.5, 7.5, 18.5, 'alley'),
+  rect(BRIDGE.x0, BRIDGE.x1, -BRIDGE.halfWidth - 2, BRIDGE.halfWidth, 'deck'),
+];
+
+// Camera zones: each box is fully framed while Tam is in that zone.
+export const ZONES = {
+  open:    { min: [-38, 0, -5], max: [21, 5, 25] },   // opening: yard, with the bridge and the dark window in view
+  village: { min: [-38, 0, 3], max: [-15, 4, 25] },
+  river:   { min: [-24, 0, -4], max: [-6, 5, 9] },
+  bridge:  { min: [-20, 0, -5], max: [20, 5, 5] },
+};
+export function zoneFor(x, z, lanternTaken) {
+  if (!lanternTaken) return 'open';
+  if (x > BRIDGE.x0 - 0.2) return 'bridge';
+  return z < 7 ? 'river' : 'village';
+}

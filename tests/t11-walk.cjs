@@ -5,12 +5,11 @@ const { withGame, check } = require('./helpers.cjs');
   await withGame(async ({ page, url, errors }) => {
     await page.goto(url + '?test');
     await page.waitForFunction(() => window.__frames > 3);
-    await page.evaluate(() => { if (__game.wind) __game.wind.enabled = false; });
+    await page.evaluate(() => { __game.skipTo('bridge'); __game.wind.enabled = false; });
     const k = page.keyboard;
     const pos = () => page.evaluate(() => ({ x: __game.tam.pos.x, z: __game.tam.pos.y, off: __game.tam.offWalk }));
     const hold = async (key, ms) => { await k.down(key); await page.waitForTimeout(ms); await k.up(key); };
 
-    await hold('ArrowUp', 400);
     await k.down('ArrowRight');
     let maxAbsZOnDeck = 0, wiggles = 0;
     for (let i = 0; i < 80; i++) {
@@ -28,7 +27,7 @@ const { withGame, check } = require('./helpers.cjs');
     check('never left walkable ground', end.off === 0, `off-walk frames ${end.off}`);
     await hold('ArrowLeft', 9000);
     const back = await pos();
-    check('walks back to the start bank', back.x < -12, `x=${back.x.toFixed(2)}`);
+    check('walks back to the west bank', back.x < -12, `x=${back.x.toFixed(2)}`);
     check('no console errors', errors.length === 0, errors.join(' | '));
   });
 })();

@@ -4,7 +4,7 @@ import { mat, GREY } from './world.js';
 // The keeper only ever moves along this fixed rail. Stations: pavilion, middle niche, house door.
 const RAIL = [
   [-13.9, -0.5], [-11.5, -0.5], [-0.4, -0.5], [0, -1.6],   // pavilion → niche
-  [0.4, -0.5], [11.5, -0.5], [14.9, -0.5], [14.9, -1.0],   // niche → door
+  [0.4, -0.5], [11.5, -0.5], [14.4, -0.5], [14.4, 1.5], [16.4, 1.5],   // niche → door (south face of the house)
 ].map(([x, z]) => new THREE.Vector2(x, z));
 const SEG = RAIL.slice(1).map((p, i) => p.distanceTo(RAIL[i]));
 const ARC = SEG.reduce((a, l) => (a.push(a[a.length - 1] + l), a), [0]);
@@ -88,13 +88,13 @@ export function createKeeper(scene) {
       }
       if (keeper.state === 'arrived') { keeper.state = 'entering'; keeper.enterX = 0; }
       if (keeper.state === 'entering') {
-        // Step through the door (it faces west at x = 15.2) and disappear inside.
+        // Step north through the door (south face of the house, z = 1.0) and disappear inside.
         keeper.enterX += 1.6 * dt;
-        mesh.rotation.y = 0;
-        const x = 14.9 + keeper.enterX;
-        if (x >= 15.2 && !keeper.crossed) { keeper.crossed = true; keeper.onThreshold && keeper.onThreshold(); }
-        if (x >= 15.9) { keeper.state = 'inside'; mesh.visible = false; }
-        mesh.position.set(x, 1.0, -1.0);
+        mesh.rotation.y = Math.PI / 2;
+        const z = 1.5 - keeper.enterX;
+        if (z <= 1.0 && !keeper.crossed) { keeper.crossed = true; keeper.onThreshold && keeper.onThreshold(); }
+        if (z <= 0.4) { keeper.state = 'inside'; mesh.visible = false; }
+        mesh.position.set(16.4, 1.0, z);
         return;
       }
       if (keeper.state === 'inside') return;

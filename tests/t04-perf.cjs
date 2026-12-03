@@ -17,7 +17,7 @@ const STRESS = Number(process.argv[2] || 10);
     const early = await page.evaluate(() => ({ fps: __game.perf.fps, scale: __game.perf.scale }));
     console.log(`stress ${STRESS}, first second: fps ${early.fps.toFixed(1)} scale ${early.scale.toFixed(2)}`);
     await page.waitForTimeout(14000);
-    const late = await page.evaluate(() => ({ fps: __game.perf.fps, scale: __game.perf.scale, overlay: document.querySelector('div').textContent }));
+    const late = await page.evaluate(() => ({ fps: __game.perf.fps, scale: __game.perf.scale, overlay: document.querySelector('#perf').textContent }));
     console.log(`after 15s: fps ${late.fps.toFixed(1)} scale ${late.scale.toFixed(2)} overlay "${late.overlay.replace('\n', ' / ')}"`);
     check('load drops fps below 45 at full resolution', early.fps < 45, early.fps.toFixed(1));
     check('resolution went down', late.scale < 1, late.scale.toFixed(2));
