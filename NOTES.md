@@ -27,3 +27,8 @@ Assumptions and measurements, as CLAUDE.md asks.
 - `?stress=N` (debug only) adds a costly full-screen shader to fake a slow GPU.
 - Measured in the cloud container (software WebGL, no GPU): plain scene at 1080p settles at 80% res, ~57 fps.
   With `?stress=8` fps falls to 15, res drops to 45%, fps back to 53. With `?stress=15`: 11 → 57 fps at 35%.
+
+## 1.1
+- Arrows map to screen directions: Up = away from camera (-z), Right = +x along the bridge.
+- Walkable ground = both banks + deck between the rails + the niche alcove. Pavilion, house and lever post are solid.
+  Tam slides along edges instead of stopping dead. He can never step off; there is no falling state.

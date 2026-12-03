@@ -27,6 +27,12 @@ export function createBridge(scene) {
     group, planks,
     sway: 1,          // current amplitude 0..1
     held: false,      // set by the lever
+    // Deck height under x (banks are at deck height too).
+    heightAt(x) {
+      if (x < BRIDGE.x0 || x > BRIDGE.x1) return BRIDGE.deckY;
+      const i = Math.max(0, Math.min(planks.length - 1, Math.round((x - BRIDGE.x0 - 0.3) / 0.6)));
+      return planks[i].position.y + 0.07;
+    },
     update(dt, t) {
       const target = bridge.held ? 0 : 1;
       bridge.sway += (target - bridge.sway) * Math.min(1, dt * 2.5);
