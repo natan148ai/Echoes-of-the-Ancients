@@ -53,3 +53,9 @@ Assumptions and measurements, as CLAUDE.md asks.
 - He takes cover at the nearest of the three rail points when a gust warning starts while he walks,
   or when the bridge is no longer held. Assumption: he only sets off while the bridge is held (story: Tam holds it for him).
 - When waiting or stopped he turns to face Tam.
+
+## 1.5
+- Space → beats at 0, 0.3, 0.6 s (0.14, 0.14, 0.55 s long). Each beat: a generated triangle-wave tone + a ring of light
+  at Tam's feet (long beat = bigger, slower ring). Locked for 1.5 s, so a fast double press fires once.
+- When the signal ends, the keeper raises his hand for 1.4 s (always), and sets off if the bridge is held.
+- Without audio (no AudioContext) the rings and hand still work: tested by removing AudioContext.

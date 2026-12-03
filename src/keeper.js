@@ -42,7 +42,14 @@ export function createKeeper(scene) {
     s: STATIONS.pavilion,
     target: STATIONS.pavilion,
     state: 'waiting',      // waiting | walking | stopped | arrived | inside
+    handT: 0,              // seconds left with the hand raised
     get pos() { return pointAt(keeper.s); },
+    // Heard the signal: raise a hand; set off if the bridge is held.
+    answer(bridge) {
+      if (keeper.state === 'inside') return;
+      keeper.handT = 1.4;
+      if (bridge.held) keeper.go();
+    },
     // Head for the door (from wherever he waits on the rail).
     go() {
       if (keeper.state === 'waiting' || keeper.state === 'stopped') { keeper.state = 'walking'; keeper.target = STATIONS.door; }
@@ -77,6 +84,9 @@ export function createKeeper(scene) {
         diff = Math.atan2(Math.sin(diff), Math.cos(diff));
         mesh.rotation.y += diff * Math.min(1, dt * 6);
       }
+      keeper.handT = Math.max(0, keeper.handT - dt);
+      const armTarget = keeper.handT > 0 ? -2.9 : 0;
+      shoulder.rotation.x += (armTarget - shoulder.rotation.x) * Math.min(1, dt * 12);
       const p = keeper.pos;
       mesh.position.set(p.x, bridge.heightAt(p.x), p.y);
     },
