@@ -32,3 +32,10 @@ Assumptions and measurements, as CLAUDE.md asks.
 - Arrows map to screen directions: Up = away from camera (-z), Right = +x along the bridge.
 - Walkable ground = both banks + deck between the rails + the niche alcove. Pavilion, house and lever post are solid.
   Tam slides along edges instead of stopping dead. He can never step off; there is no falling state.
+
+## 1.2
+- Gust cycle (fixed, 8 s): lull 5.5 s → warning 1.25 s → gust 1.25 s.
+- Warning cues: ribbons on three poles start flapping, and leaves stream across the river. (No flame yet: the lamp comes in 2.1.)
+- Shelter = either bank, or inside the niche alcove. "Last shelter" = the last spot where Tam stood sheltered.
+- Gust while exposed (and lever not held) → Tam tumbles back to that spot in 0.75 s along the deck, then can move again.
+- Phase 1 has ONE niche (middle of the bridge) so the keeper's rail has its middle point; 3.2 will make three segments/two niches.
