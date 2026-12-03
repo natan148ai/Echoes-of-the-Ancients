@@ -67,7 +67,7 @@ const { bot } = require('./bot.cjs');
       await g(([x, z]) => { __game.tam.pos.set(x, z); }, [x, z]);
       await page.waitForTimeout(1600);
       await page.keyboard.press('Space');
-      return g(async () => { let m = 0; const t0 = performance.now(); while (performance.now() - t0 < 1800) { m = Math.max(m, -__game.keeper.shoulder.rotation.x); await new Promise((r) => requestAnimationFrame(r)); } return m; });
+      return g(async () => { let m = 0; const t0 = performance.now(); while (performance.now() - t0 < 2600) { m = Math.max(m, -__game.keeper.shoulder.rotation.x); await new Promise((r) => requestAnimationFrame(r)); } return m; });   // 2.6 s: the signal now starts after a 0.5 s raise (4.3)
     };
     const fromVillage = await answer(-20, 12);
     const fromPlaza = await answer(-14.5, 3);
@@ -80,7 +80,9 @@ const { bot } = require('./bot.cjs');
       const seq = []; const sp = r.setPixelRatio.bind(r), rd = r.render.bind(r);
       r.setPixelRatio = (v) => { seq.push('resize'); return sp(v); };
       r.render = (a, c) => { seq.push('render'); return rd(a, c); };
+      gm.perf.lockScale = true;   // only our four changes (the automatic scaler stays out of it)
       for (const s of [0.8, 0.6, 1.0, 0.7]) { gm.perf.setScale(s); await raf(); await raf(); }
+      gm.perf.lockScale = false;
       r.setPixelRatio = sp; r.render = rd;
       const resizes = seq.filter((x) => x === 'resize').length;
       const ok = seq.every((x, i) => x !== 'resize' || seq[i + 1] === 'render');
