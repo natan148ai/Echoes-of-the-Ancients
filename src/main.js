@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { createCamera } from './camera.js';
-import { ZONES, zoneFor, LANTERN, BRIDGE, LEVER, CRATE, FIRST_WARNING_AFTER } from './layout.js';
+import { ZONES, zoneFor, LANTERN, BRIDGE, LEVER, NICHES, CRATE, FIRST_WARNING_AFTER } from './layout.js';
 import { buildWorld, mat, GREY, WARM } from './world.js';
 import { createBridge } from './bridge.js';
 import { createPerf } from './perf.js';
 import { input } from './input.js';
 import { createTam, dynamicSolids } from './tam.js';
 import { createBaker } from './baker.js';
-import { createWind, shelters } from './wind.js';
+import { createWind, shelters, inShelter } from './wind.js';
 import { createLever } from './lever.js';
 import { createKeeper } from './keeper.js';
 import { createSignal, audio } from './signal.js';
@@ -86,7 +86,7 @@ window.addEventListener('resize', resize);
 resize();
 
 const game = { renderer, scene, camera, world, bridge, tam, baker, wind, lever, keeper, signal, ending, perf, interact, guide, story, objective,
-  frames: 0, time: 0, zones: ZONES,
+  frames: 0, time: 0, zones: ZONES, niches: NICHES.map((n) => n.x), inShelter,
   project: (p) => { const v = new THREE.Vector3(...p).project(camera); return [v.x, v.y]; },
   // Test/debug helper: jump the story ahead (used by the automated finish tests only).
   skipTo(stage) {
@@ -112,6 +112,13 @@ renderer.setAnimationLoop(() => {
   baker.update(dt, wind, tam);
   tam.update(dt, input, bridge, wind.intensity);
   keeper.update(dt, wind, bridge, tam);
+  // While Tam is on his side of the river, the keeper taps the signal at the start of every lull: "now you can go".
+  const lullStarted = wind.enabled && wind.phase === 'lull' && game.lastPhase !== 'lull';
+  game.lastPhase = wind.phase;
+  if (lullStarted && keeper.state === 'holding' && tam.pos.x < BRIDGE.x1 && tam.pos.x > -21.6 && tam.pos.y < 7.6) {
+    signal.pulse(keeper.pos.x, 1.0, keeper.pos.y);
+    keeper.handT = 0.9;
+  }
   signal.update(dt, presses, tam);
   guide.update(dt);
   camera.setZone(game.cameraLock || zoneFor(tam.pos.x, tam.pos.y, story.lanternTaken));

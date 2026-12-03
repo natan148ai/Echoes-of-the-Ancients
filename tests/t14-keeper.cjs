@@ -47,7 +47,7 @@ const { withGame, check } = require('./helpers.cjs');
       return { state: g.keeper.state, phase: g.wind.phase, x: p.x, z: p.y, lookErrDeg: err * 180 / Math.PI };
     });
     check('gust: keeper stops', gust.state === 'stopped', `${gust.state} during ${gust.phase}`);
-    check('…at the middle niche', Math.abs(gust.x) < 0.01 && Math.abs(gust.z + 1.6) < 0.01, `(${gust.x.toFixed(2)}, ${gust.z.toFixed(2)})`);
+    check('…at the middle niche', Math.abs(gust.x - 4) < 0.01 && Math.abs(gust.z + 1.6) < 0.01, `(${gust.x.toFixed(2)}, ${gust.z.toFixed(2)})`);
     check('…and looks at the player', gust.lookErrDeg < 10, `${gust.lookErrDeg.toFixed(1)}° off`);
 
     // Second go from the niche in the next lull reaches the door.

@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { mat, box, GREY } from './world.js';
-import { WEST_LEVER } from './layout.js';
+import { WEST_LEVER, RAIL_NICHE } from './layout.js';
 
 // The keeper only ever moves along this fixed rail. Stations: pavilion, middle niche, house door.
+const NX = RAIL_NICHE.x;
 const RAIL = [
-  [-13.9, -0.5], [-11.5, -0.5], [-0.4, -0.5], [0, -1.6],   // pavilion → niche
-  [0.4, -0.5], [11.5, -0.5], [14.4, -0.5], [14.4, 1.5], [16.4, 1.5],   // niche → door (south face of the house)
+  [-13.9, -0.5], [-11.5, -0.5], [NX - 0.4, -0.5], [NX, -1.6],   // pavilion → niche
+  [NX + 0.4, -0.5], [11.5, -0.5], [14.4, -0.5], [14.4, 1.5], [16.4, 1.5],   // niche → door (south face of the house)
 ].map(([x, z]) => new THREE.Vector2(x, z));
 const SEG = RAIL.slice(1).map((p, i) => p.distanceTo(RAIL[i]));
 const ARC = SEG.reduce((a, l) => (a.push(a[a.length - 1] + l), a), [0]);

@@ -3,7 +3,9 @@
 export const GROUND_Y = 1.0;
 export const BRIDGE = { x0: -12, x1: 12, halfWidth: 1.2, deckY: 1.0 };
 // Alcoves on the upwind (north, -z) side of the deck; their back wall blocks the gust.
-export const NICHES = [{ x: 0, halfLen: 1.0, depth: 1.1 }];
+// Three segments of 8 m: west end → niche at -4 → niche at +4 → east end.
+export const NICHES = [{ x: -4, halfLen: 1.0, depth: 1.1 }, { x: 4, halfLen: 1.0, depth: 1.1 }];
+export const RAIL_NICHE = NICHES[1]; // the keeper's middle stop
 export const PAVILION = { x: -15.5, z: -1.6 };
 // The house's door and window are on its south face (facing the camera).
 export const HOUSE = { x: 17.2, z: -1.0, doorX: 16.4, doorZ: 1.0, windowX: 18.3 };

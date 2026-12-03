@@ -116,3 +116,15 @@ Assumptions and measurements, as CLAUDE.md asks.
   out of the alley the camera glides to the river zone, which frames the keeper, his arm and his lever at every window size
   (checked at four points along the curve, in all five sizes).
 - His lever sits slightly east of him, so his body never hides it from this camera.
+
+## 3.2 (bridge: three segments, two niches)
+- Niches at x = -4 and +4: three 8 m segments. Walking a segment from shelter to shelter takes about 3.3–3.6 s;
+  the safe window from a lull's start is 7.25 s (lull + warning), so each segment is safe if you leave early in a lull
+  and not if you leave late. The whole bridge (≈ 7.9 s of walking) does not fit in one lull: at least one niche stop is needed.
+- Measured with the keys: in each segment, leaving at the start of a lull gets through; leaving 1.5 s before a gust gets
+  Tam blown back to the edge of the shelter he left.
+- The keeper's middle stop ("middle niche" in CLAUDE.md) is the east niche (+4): from it the last hop to the door fits in a lull.
+- While Tam is on the west side (river path, plaza or deck) and the keeper holds his lever, the keeper taps the signal
+  (short-short-long, quieter, rings at his feet) at the start of every lull: "go now". Assumption from the scene text
+  ("he taps a signal when it's possible to cross").
+- Phase 1 tests updated for the niches' new places.

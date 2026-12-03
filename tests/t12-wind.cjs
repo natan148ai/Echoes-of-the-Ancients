@@ -33,10 +33,10 @@ const { withGame, check } = require('./helpers.cjs');
     // Tam mid-bridge (middle of a segment) at the peak of a gust.
     const r = await page.evaluate(async () => {
       const g = __game, raf = () => new Promise((r) => requestAnimationFrame(r));
-      g.tam.pos.set(0, -1.6); await raf(); await raf();               // stand in the niche → last shelter
+      g.tam.pos.set(4, -1.6); await raf(); await raf();               // stand in the niche → last shelter
       while (g.wind.phase !== 'lull') await raf();
       g.wind.t = 6.0 + 1.25 + 1.25 / 2 - 0.02;                          // just before gust peak
-      g.tam.pos.set(6, 0);
+      g.tam.pos.set(8, 0);
       const t0 = performance.now();
       let hitAt = null;
       while (performance.now() - t0 < 3000) {
@@ -47,13 +47,13 @@ const { withGame, check } = require('./helpers.cjs');
       }
       return { ms: Infinity };
     });
-    check('blown back to last shelter (the niche)', Math.abs(r.x) < 1 && r.z < -1, `at (${r.x?.toFixed(2)}, ${r.z?.toFixed(2)})`);
+    check('blown back to last shelter (the niche)', Math.abs(r.x - 4) < 1 && r.z < -1, `at (${r.x?.toFixed(2)}, ${r.z?.toFixed(2)})`);
     check('back in shelter within 1 s', r.ms <= 1000, `${r.ms.toFixed(0)} ms`);
 
     // Sheltered Tam is not blown.
     const safe = await page.evaluate(async () => {
       const g = __game, raf = () => new Promise((r) => requestAnimationFrame(r));
-      const h = g.wind.hits; g.tam.pos.set(0, -1.6);
+      const h = g.wind.hits; g.tam.pos.set(4, -1.6);
       g.wind.t = 6.0 + 1.25 + 0.1;
       for (let i = 0; i < 40; i++) await raf();
       return g.wind.hits - h;
