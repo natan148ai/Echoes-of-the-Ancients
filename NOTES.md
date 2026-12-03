@@ -172,3 +172,12 @@ All use what already exists: walking, shelters, gusts, Enter, the signal.
 6. Finale in three hops instead of two: the keeper also stops at the west niche (needs the rail to have that stop — the rail is
    fixed at three points by CLAUDE.md, so this one needs your OK). +0.5 min.
 Simplest set to reach ~6 min: 1 + 2 + 5. With 3 and 4 as well: ~7–8 min.
+
+## 4.1 Look (test: t42-color; screenshots: tests/views.cjs)
+- Every world object has a toon material with two colours: a grey "sad" one and a warm "fixed" one (list in src/look.js,
+  mapped from art/REFERENCE.md onto the CLAUDE.md palettes). Three-step flat toon shading, bevelled boxes, roof caps.
+- Colour returns over 3 s, starting the moment the keeper crosses the house door. Sky and fog warm up with it.
+- Blob shadows under Tam, the keeper, the baker and the cart. Fog only touches the far (top) edge of the view.
+- Assumptions: village block tops alternate warm roofs and green garden tops (one in three is a roof), so the
+  fixed village isn't one colour. Light things (lit window, lantern flame, signal rings, guide beam) stay warm in both states.
+

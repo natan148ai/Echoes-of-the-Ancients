@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { LEVER } from './layout.js';
-import { mat, box, GREY } from './world.js';
+import { mat, box } from './world.js';
+import { C } from './look.js';
 
 // East lever. Enter near it: hold (bridge steadies, Tam stays put and can't be blown). Enter again: let go.
 export function createLever(scene, interact) {
-  scene.add(box(0.4, 0.6, 0.4, GREY.deep, LEVER.x, 1.3, LEVER.z));
+  scene.add(box(0.4, 0.6, 0.4, C.leverBase, LEVER.x, 1.3, LEVER.z));
   const pivot = new THREE.Group();
   pivot.position.set(LEVER.x, 1.6, LEVER.z);
-  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), mat(GREY.light));
+  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), mat(C.leverHandle));
   handle.position.y = 0.55;
   pivot.add(handle);
   pivot.rotation.z = 0.5;

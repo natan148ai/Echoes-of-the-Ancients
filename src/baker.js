@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CART } from './layout.js';
-import { mat, box, GREY } from './world.js';
+import { mat, box } from './world.js';
+import { C } from './look.js';
 import { audio } from './signal.js';
 
 const SPEED = 1.3; // m/s, only during lulls
@@ -11,11 +12,11 @@ const HALF_W = 1.2, HALF_D = 0.9;
 export function createBaker(scene, interact) {
   const path = CART.path.map(([x, z]) => new THREE.Vector2(x, z));
   const cart = new THREE.Group();
-  cart.add(box(HALF_W * 2, 0.9, HALF_D * 2, GREY.mid, 0, 1.05, 0));
-  cart.add(box(HALF_W * 2 - 0.2, 0.5, 0.15, GREY.light, 0, 1.75, -HALF_D + 0.1)); // load
+  cart.add(box(HALF_W * 2, 0.9, HALF_D * 2, C.cart, 0, 1.05, 0));
+  cart.add(box(HALF_W * 2 - 0.2, 0.5, 0.15, C.load, 0, 1.75, -HALF_D + 0.1)); // load
   const wheels = [];
   for (const [x, z] of [[-HALF_W + 0.15, -0.55], [HALF_W - 0.15, -0.55], [-HALF_W + 0.15, 0.55], [HALF_W - 0.15, 0.55]]) {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.12, 12), mat(GREY.deep));
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.12, 12), mat(C.wheel));
     w.rotation.z = Math.PI / 2; w.position.set(x, 0.35 + 0.6, z);
     cart.add(w); wheels.push(w);
   }
@@ -25,17 +26,17 @@ export function createBaker(scene, interact) {
 
   // Baker: a block figure behind the cart, with an arm to raise.
   const baker = new THREE.Group();
-  baker.add(box(0.6, 1.4, 0.5, GREY.dark, 0, 0.7, 0));
-  baker.add(box(0.4, 0.4, 0.4, GREY.mid, 0, 1.6, 0));
+  baker.add(box(0.6, 1.4, 0.5, C.baker, 0, 0.7, 0));
+  baker.add(box(0.4, 0.4, 0.4, C.skin, 0, 1.6, 0));
   const shoulder = new THREE.Group();
   shoulder.position.set(0.33, 1.25, 0);
-  const arm = box(0.16, 0.75, 0.16, GREY.mid, 0, -0.37, 0);
+  const arm = box(0.16, 0.75, 0.16, C.baker, 0, -0.37, 0);
   shoulder.add(arm);
   baker.add(shoulder);
   scene.add(baker);
 
   // The plank, lying by the lane.
-  const plank = box(1.1, 0.08, 0.3, GREY.light, CART.plank[0], 1.04, CART.plank[1]);
+  const plank = box(1.1, 0.08, 0.3, C.plank, CART.plank[0], 1.04, CART.plank[1]);
   scene.add(plank);
 
   const total = path.slice(1).reduce((a, p, i) => a + p.distanceTo(path[i]), 0);

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { createCamera } from './camera.js';
 import { ZONES, zoneFor, LANTERN, BRIDGE, LEVER, NICHES, HOOK, CRATE, FIRST_WARNING_AFTER } from './layout.js';
-import { buildWorld, mat, GREY, WARM } from './world.js';
+import { buildWorld, mat, WARM } from './world.js';
+import { C, look, blob, updateBlobs } from './look.js';
 import { createBridge } from './bridge.js';
 import { createPerf } from './perf.js';
 import { input } from './input.js';
@@ -19,6 +20,10 @@ renderer.setClearColor(0x2b313a);
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
+// Fog and sky colour also move from grey to warm when colour returns.
+const SKY = [new THREE.Color(0x2b313a), new THREE.Color(0x4f9ea3).lerp(new THREE.Color(0xf3e6c8), 0.35)];
+scene.fog = new THREE.Fog(0x2b313a, 120, 190);
+look.extra.push((k) => { const c = SKY[0].clone().lerp(SKY[1], k); renderer.setClearColor(c); scene.fog.color.copy(c); });
 const camera = createCamera();
 const world = buildWorld(scene);
 const bridge = createBridge(scene);
@@ -43,7 +48,7 @@ const story = { lanternTaken: false, lampHung: false };
 
 // Opening: the lantern waits next to Tam.
 const groundLantern = new THREE.Group();
-groundLantern.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.3), mat(GREY.dark)));
+groundLantern.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.3), mat(C.lantern)));
 const glow = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.22, 0.1), new THREE.MeshBasicMaterial({ color: WARM }));
 glow.position.y = 0.3;
 groundLantern.add(glow);
@@ -93,7 +98,14 @@ keeper.onThreshold = () => {
   audio.melody();
   ending.melodyAt = game.time;
   objective.set('');
+  look.fixAll();   // colour returns to the world
 };
+// Blob shadows under the moving figures.
+const onFloor = (x, z) => (x > BRIDGE.x0 && x < BRIDGE.x1 ? bridge.heightAt(x) : 1);
+blob(scene, 1.3, () => ({ x: tam.pos.x, y: onFloor(tam.pos.x, tam.pos.y), z: tam.pos.y }));
+blob(scene, 1.5, () => (keeper.state === 'inside' ? null : { x: keeper.pos.x, y: onFloor(keeper.pos.x, keeper.pos.y), z: keeper.pos.y }));
+blob(scene, 1.4, () => ({ x: baker.mesh.baker.position.x, y: 1, z: baker.mesh.baker.position.z }));
+blob(scene, 3.4, () => ({ x: baker.pos.x, y: 1, z: baker.pos.y }));
 const perf = createPerf(renderer, camera);
 if (perf.stressMesh) scene.add(perf.stressMesh);
 
@@ -116,6 +128,9 @@ const game = { renderer, scene, camera, world, bridge, tam, baker, wind, lever, 
     camera.setZone(zoneFor(tam.pos.x, tam.pos.y, true), true);
   },
 };
+game.look = look;
+// Debug/screenshot helper: show the fixed (coloured) world at once.
+game.debugFixAll = () => { look.fixAll(); look.update(10); };
 window.__game = game;
 
 const clock = new THREE.Clock();
@@ -144,6 +159,8 @@ renderer.setAnimationLoop(() => {
   guide.update(dt);
   camera.setZone(game.cameraLock || zoneFor(tam.pos.x, tam.pos.y, story.lanternTaken, camera.zone));
   camera.update(dt);
+  look.update(dt);
+  updateBlobs();
   perf.applyPending();
   renderer.render(scene, camera);
   perf.frame();

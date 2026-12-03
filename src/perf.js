@@ -29,7 +29,8 @@ export function createPerf(renderer, camera) {
       const s = [...perf.history].sort((a, b) => a - b);
       perf.median = s[Math.floor(s.length / 2)];
 
-      if (perf.fps < TARGET && perf.scale > MIN_SCALE) {
+      if (perf.lockScale) { /* screenshots: keep full resolution */ }
+      else if (perf.fps < TARGET && perf.scale > MIN_SCALE) {
         perf.setScale(Math.max(MIN_SCALE, perf.scale * 0.8));
         perf.goodWindows = 0;
       } else if (perf.fps > 57 && perf.scale < 1) {

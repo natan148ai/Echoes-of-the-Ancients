@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { AREAS, SOLIDS, NICHES, nicheArea, TAM_START, BRIDGE } from './layout.js';
 import { mat, WARM } from './world.js';
+import { C } from './look.js';
 
 const SPEED = 3.2;
 export const R = 0.3;
@@ -24,16 +25,16 @@ export function walkable(x, z) {
 
 export function createTam(scene) {
   const mesh = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(R, 0.8, 4, 10), mat(0xc9ced4));
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(R, 0.8, 4, 10), mat(C.tam));
   body.position.y = 0.7;
   mesh.add(body);
-  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), mat(0x3f4a57));
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), mat(C.dark));
   nose.position.set(0.28, 1.0, 0);
   mesh.add(nose);
   // Lantern carried at the side (shown once taken). Its flame leans when a gust is coming.
   const lantern = new THREE.Group();
   lantern.position.set(0.1, 0.75, 0.38);
-  lantern.add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.2), mat(0x5e6670)));
+  lantern.add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.2), mat(C.lantern)));
   const flame = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.18, 0.07), new THREE.MeshBasicMaterial({ color: WARM }));
   flame.position.y = 0.2;
   lantern.add(flame);

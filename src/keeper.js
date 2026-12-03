@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { mat, box, GREY } from './world.js';
+import { mat, box } from './world.js';
+import { C } from './look.js';
 import { WEST_LEVER, RAIL_NICHE } from './layout.js';
 
 // The keeper only ever moves along this fixed rail. Stations: pavilion, middle niche, house door.
@@ -22,33 +23,33 @@ function pointAt(s) {
 
 export function createKeeper(scene) {
   const mesh = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.5, 0.5), mat(GREY.dark));
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.5, 0.5), mat(C.keeper));
   body.position.y = 0.75;
   mesh.add(body);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), mat(GREY.mid));
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), mat(C.skin));
   head.position.y = 1.75;
   mesh.add(head);
-  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.1), mat(GREY.night));
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.1), mat(C.dark));
   nose.position.set(0.24, 1.75, 0);
   mesh.add(nose);
   const shoulder = new THREE.Group();          // arm used for the raised-hand answer
   shoulder.position.set(0, 1.35, 0.33);
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.8, 0.16), mat(GREY.mid));
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.8, 0.16), mat(C.keeper));
   arm.position.y = -0.4;
   shoulder.add(arm);
   mesh.add(shoulder);
   scene.add(mesh);
 
   // His lever by the pavilion, and the other arm that holds it (drawn shoulder → grip in world space).
-  scene.add(box(0.4, 0.6, 0.4, GREY.deep, WEST_LEVER.x, 1.3, WEST_LEVER.z));
+  scene.add(box(0.4, 0.6, 0.4, C.leverBase, WEST_LEVER.x, 1.3, WEST_LEVER.z));
   const leverPivot = new THREE.Group();
   leverPivot.position.set(WEST_LEVER.x, 1.6, WEST_LEVER.z);
-  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), mat(GREY.light));
+  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), mat(C.leverHandle));
   handle.position.y = 0.55;
   leverPivot.add(handle);
   scene.add(leverPivot);
   const otherArm = new THREE.Group();
-  const otherArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 1), mat(GREY.mid));
+  const otherArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 1), mat(C.keeper));
   otherArmMesh.position.z = 0.5;
   otherArm.add(otherArmMesh);
   scene.add(otherArm);
