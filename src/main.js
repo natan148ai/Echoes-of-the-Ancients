@@ -13,6 +13,7 @@ import { createLever } from './lever.js';
 import { createKeeper } from './keeper.js';
 import { createSignal, audio } from './signal.js';
 import { createReplay } from './replay.js';
+import { addSayings } from './sayings.js';
 import { createInteract, createObjective, createGuide, createHint } from './interact.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -43,6 +44,7 @@ shelters.push(baker.shelter);
 shelters.push({ id: 'crate', contains: (x, z) => Math.abs(x - CRATE.x) < CRATE.half - 0.05 && z >= CRATE.z1 && z <= 21.5 });
 // The keeper only hears the signal from the river side (river path, plaza, bridge, east bank), not from the village.
 const replay = createReplay(scene);
+const sayings = addSayings(scene);
 signal.onDone = () => { if (['river', 'bridge'].includes(camera.zone)) keeper.answer(bridge); baker.answer(tam); replay.heard(tam); };
 
 // --- Story state -------------------------------------------------------------
@@ -144,6 +146,7 @@ const game = { renderer, scene, camera, world, bridge, tam, baker, wind, lever, 
 game.look = look;
 game.audio = audio;
 game.replay = replay;
+game.sayings = sayings;
 // Debug/screenshot helper: show the fixed (coloured) world at once.
 game.debugFixAll = () => { look.fixAll(); look.update(10); };
 window.__game = game;
@@ -170,6 +173,7 @@ renderer.setAnimationLoop(() => {
   }
   signal.update(dt, presses, tam);
   replay.update(dt, { tam, wind, keeper, signal, story });
+  sayings.update(tam, camera);
   audio.wind(wind.enabled ? wind.intensity : 0);
   spaceHint.update(dt, new THREE.Vector3(keeper.pos.x, 3.3, keeper.pos.y),
     keeper.state !== 'inside' && Math.hypot(tam.pos.x - keeper.pos.x, tam.pos.y - keeper.pos.y) < 7, presses.includes('Space'));

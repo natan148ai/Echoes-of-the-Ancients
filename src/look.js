@@ -15,6 +15,7 @@ export const C = {
   tam: [SAD.light, FIX.clay], skin: [SAD.mid, FIX.cream], keeper: [SAD.dark, FIX.teal], baker: [SAD.dark, FIX.gold],
   dark: [SAD.night, SAD.night], lantern: [SAD.dark, FIX.wood], ribbon: [SAD.light, FIX.clay], leaf: [SAD.light, FIX.gold],
   plank: [SAD.light, FIX.wood],
+  carve: [SAD.night, FIX.wood],
 };
 
 const gradient = (() => {

@@ -203,3 +203,10 @@ Simplest set to reach ~6 min: 1 + 2 + 5. With 3 and 4 as well: ~7–8 min.
 - The baker joins the closing tune (his hum, twice) only if Tam signalled him during the chapter.
   Assumption: "if helped" = if Tam signalled him, since freeing the cart is needed to pass and so always happens.
 - If Tam was never blown back on the bridge, a small "clean crossing" card shows 3 s into the tune, for 6 s.
+
+## 4.5 Sayings (test: t46-sayings)
+- Three short sayings carved into bridge stones: "Look twice, then help." (west niche floor), "Hold steady for someone."
+  (east niche floor), "A light is for sharing." (a flat stone at the east end of the bridge). Universal wording, no sources.
+- They are carved flat so the high camera sees them; the letters warm up with the rest of the world.
+- Assumption: from the bridge camera the carving is too small to read (a niche is ~110 px wide at 1080p), so while Tam
+  stands on a stone its words also show larger just above it. Tam waits in the niches anyway, so they get read.
