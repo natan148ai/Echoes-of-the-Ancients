@@ -94,3 +94,12 @@ Assumptions and measurements, as CLAUDE.md asks.
 - The first warning starts 2.0 s after the lantern is taken. A player who walks straight on is then 3 m short of the crate,
   with 1.25 s of warning: enough to stop behind it. Walking on through the gust → blown back to the last shelter passed.
 - Not tested with people: "a new player finds the crate without explanation" needs a playtest.
+
+## 2.3 (baker and cart)
+- The cart is stuck at the alley mouth and fills the alley's width: the only way on is to help.
+- The plank lies by the lane corner ("⏎ take"); at the stuck rear wheel it becomes "⏎ place plank". 0.8 s later the cart is free.
+- The baker pushes it north up the alley at 1.3 m/s, only during lulls (stops at the warning), then into the bakery doorway.
+  The full trip takes about 13–14 s, so the player follows it through at least one gust.
+- The strip right behind the cart (1.9 m) is a moving shelter. If Tam is blown back, he lands in the cart's lee where it is now.
+- Signal near the baker (within 12 m): he raises a hand for 1.6 s and hums three low notes. He answers whether or not he's been helped.
+- The baker is not solid (Tam can walk through him): simplest, and he never blocks the way.

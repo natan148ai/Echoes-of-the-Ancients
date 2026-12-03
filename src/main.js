@@ -5,7 +5,8 @@ import { buildWorld, mat, GREY, WARM } from './world.js';
 import { createBridge } from './bridge.js';
 import { createPerf } from './perf.js';
 import { input } from './input.js';
-import { createTam } from './tam.js';
+import { createTam, dynamicSolids } from './tam.js';
+import { createBaker } from './baker.js';
 import { createWind, shelters } from './wind.js';
 import { createLever } from './lever.js';
 import { createKeeper } from './keeper.js';
@@ -28,9 +29,12 @@ const wind = createWind(scene);
 const lever = createLever(scene, interact);
 const keeper = createKeeper(scene);
 const signal = createSignal(scene);
+const baker = createBaker(scene, interact);
+dynamicSolids.push(baker);
+shelters.push(baker.shelter);
 // Lee of the crate: the strip of lane just south of it.
 shelters.push({ id: 'crate', contains: (x, z) => Math.abs(x - CRATE.x) < CRATE.half - 0.05 && z >= CRATE.z1 && z <= 21.5 });
-signal.onDone = () => keeper.answer(bridge);
+signal.onDone = () => { keeper.answer(bridge); baker.answer(tam); };
 
 // --- Story state -------------------------------------------------------------
 const story = { lanternTaken: false };
@@ -57,6 +61,9 @@ const objective = createObjective('Bring the light to the old house across the b
 const v3 = (x, z, y = 1) => new THREE.Vector3(x, y, z);
 const guide = createGuide(scene, [
   { id: 'lantern', done: () => story.lanternTaken, target: () => groundLantern.position },
+  { id: 'plank', done: () => baker.plank !== 'ground', target: () => baker.mesh.plank.position },
+  { id: 'wheel', done: () => baker.state !== 'stuck', target: () => baker.wheelPos() },
+  { id: 'alley', done: () => baker.state === 'parked' && tam.pos.y < 7, target: () => v3(baker.pos.x, baker.pos.y + 1.6) },
   { id: 'cross', done: () => tam.pos.x > BRIDGE.x1, target: () => v3(BRIDGE.x1 + 1, 0) },
   { id: 'lever', done: () => lever.everHeld, target: () => v3(LEVER.x, LEVER.z) },
   { id: 'keeper', done: () => keeper.state === 'inside', target: () => v3(keeper.pos.x, keeper.pos.y) },
@@ -78,12 +85,13 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-const game = { renderer, scene, camera, world, bridge, tam, wind, lever, keeper, signal, ending, perf, interact, guide, story, objective,
+const game = { renderer, scene, camera, world, bridge, tam, baker, wind, lever, keeper, signal, ending, perf, interact, guide, story, objective,
   frames: 0, time: 0, zones: ZONES,
   project: (p) => { const v = new THREE.Vector3(...p).project(camera); return [v.x, v.y]; },
   // Test/debug helper: jump the story ahead (used by the automated finish tests only).
   skipTo(stage) {
     if (!story.lanternTaken) interact.items.find((i) => i.id === 'lantern').act();
+    if (stage !== 'alley') baker.finish();
     if (stage === 'bridge') tam.pos.set(BRIDGE.x0 - 1, 0);
     if (stage === 'finale') tam.pos.set(13.0, 1.4);
     camera.setZone(zoneFor(tam.pos.x, tam.pos.y, true), true);
@@ -101,6 +109,7 @@ renderer.setAnimationLoop(() => {
   bridge.held = lever.held;
   bridge.update(dt, game.time);
   wind.update(dt, tam);
+  baker.update(dt, wind, tam);
   tam.update(dt, input, bridge, wind.intensity);
   keeper.update(dt, wind, bridge, tam);
   signal.update(dt, presses, tam);

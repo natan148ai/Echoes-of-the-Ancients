@@ -14,6 +14,8 @@ export const LANTERN = { x: -34.3, z: 20.5 };
 const rect = (x0, x1, z0, z1, name) => ({ x0, x1, z0, z1, name });
 // The crate on the upwind (north) edge of the lane: its south side is out of the wind.
 export const CRATE = { x: -26, z0: 18.5, z1: 19.7, half: 0.6 };
+// Baker's cart: stuck at the alley mouth (filling the alley), then pushed north and into the bakery doorway.
+export const CART = { path: [[-20, 17.4], [-20, 8.0], [-23, 8.0]], plank: [-22.6, 21.0] };
 export const FIRST_WARNING_AFTER = 2.0; // s after taking the lantern; a walking Tam is then just short of the crate
 // Walking surfaces (outer edges are walls; Tam keeps his radius inside the union).
 export const AREAS = [
