@@ -28,7 +28,7 @@ export function createLever(scene, interact) {
     update(dt, presses, tam) {
       tamRef = tam;
       let used = false;
-      if (lever.held && presses.includes('Enter')) { lever.release(tam); used = true; }
+      if (lever.held && presses.includes('Enter')) { if (!tam.gesture) tam.startGesture('reach', () => lever.release(tam)); used = true; }
       const target = lever.held ? -0.9 : 0.5;
       pivot.rotation.z += (target - pivot.rotation.z) * Math.min(1, dt * 10);
       return used;

@@ -47,6 +47,16 @@ export function createTam(scene) {
     frozen: false,      // true while holding the lever or being blown back
     holding: false,     // holding the east lever
     blownBack: false,
+    // 4.3 anticipation: every important action is preceded by a visible gesture of at least half a second.
+    gesture: null,      // { kind: 'reach', t, dur, then }
+    raiseT: 0,          // seconds left with the lantern raised (signal)
+    WINDUP: 0.5,
+    startGesture(kind, then, face) {
+      if (tam.gesture) return false;
+      if (face) mesh.rotation.y = Math.atan2(-(face.z - tam.pos.y), face.x - tam.pos.x);
+      tam.gesture = { kind, t: 0, dur: tam.WINDUP, then };
+      return true;
+    },
     offWalk: 0,         // frames spent outside walkable space (should stay 0)
     walkable,
     move(dir, dt) {
@@ -74,7 +84,21 @@ export function createTam(scene) {
       }
     },
     update(dt, input, bridge, windIntensity = 0) {
-      if (!tam.frozen) {
+      if (tam.gesture && tam.blownBack) tam.gesture = null;
+      if (tam.gesture) {
+        const g = tam.gesture;
+        g.t += dt;
+        if (g.t >= g.dur) { tam.gesture = null; g.then && g.then(); }
+      }
+      // Pose: lean forward and dip while reaching; spring back after.
+      const reach = tam.gesture ? Math.sin(Math.min(1, tam.gesture.t / tam.gesture.dur) * Math.PI / 2) : 0;
+      body.rotation.z += (-0.45 * reach - body.rotation.z) * Math.min(1, dt * 14);
+      body.scale.y += ((1 - 0.15 * reach) - body.scale.y) * Math.min(1, dt * 14);
+      // Signal: the lantern (or the hand) goes up before the first beat and stays up through the beats.
+      tam.raiseT = Math.max(0, tam.raiseT - dt);
+      const ly = tam.raiseT > 0 ? 1.55 : 0.75;
+      lantern.position.y += (ly - lantern.position.y) * Math.min(1, dt * 10);
+      if (!tam.frozen && !tam.gesture) {
         const d = new THREE.Vector2(
           (input.isDown('ArrowRight') ? 1 : 0) - (input.isDown('ArrowLeft') ? 1 : 0),
           (input.isDown('ArrowDown') ? 1 : 0) - (input.isDown('ArrowUp') ? 1 : 0),

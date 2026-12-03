@@ -162,7 +162,7 @@ renderer.setAnimationLoop(() => {
   game.lastPhase = wind.phase;
   if (lullStarted && keeper.state === 'holding' && tam.pos.x < BRIDGE.x1 && tam.pos.x > -21.6 && tam.pos.y < 7.6) {
     signal.pulse(keeper.pos.x, 1.0, keeper.pos.y);
-    keeper.handT = 0.9;
+    keeper.handT = 1.8;   // hand goes up half a second before his first tap
   }
   signal.update(dt, presses, tam);
   audio.wind(wind.enabled ? wind.intensity : 0);

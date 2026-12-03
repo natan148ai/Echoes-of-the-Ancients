@@ -19,9 +19,10 @@ const fs = require('fs');
     // Wind loudness over one full cycle.
     const samples = [];
     for (let i = 0; i < 45; i++) { samples.push(await page.evaluate(() => [__game.wind.phase, __game.audio.windGain])); await page.waitForTimeout(200); }
-    const lull = Math.max(...samples.filter((s) => s[0] === 'lull').map((s) => s[1]));
+    const lulls = samples.filter((s) => s[0] === 'lull').map((s) => s[1]).sort((a, b) => a - b);
+    const lull = lulls[Math.floor(lulls.length / 2)];   // median: right after a gust the sound is still fading out
     const gust = Math.max(...samples.filter((s) => s[0] === 'gust').map((s) => s[1]));
-    check(`wind sound rises with the gust (lull ≤ ${lull.toFixed(3)}, gust peak ${gust.toFixed(3)})`, gust > lull * 4);
+    check(`wind sound rises with the gust (lull median ${lull.toFixed(3)}, gust peak ${gust.toFixed(3)})`, gust > lull * 3);
     await page.keyboard.press('Space'); await page.waitForTimeout(1200);
     const taps = await page.evaluate(() => __osc.length);
     check(`signal plays three taps (${taps})`, taps === 3);

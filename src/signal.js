@@ -3,6 +3,7 @@ import * as THREE from 'three';
 // Space: short-short-long. Each beat is a tone (Web Audio, generated) plus a ring of light at Tam's feet.
 export const BEATS = [{ at: 0, len: 0.14 }, { at: 0.3, len: 0.14 }, { at: 0.6, len: 0.55 }];
 const LOCK = 1.5; // seconds before the next signal can start (blocks double presses)
+export const WINDUP = 0.5; // the hand/lantern goes up this long before the first beat (4.3)
 
 // All sound is generated with Web Audio (no files). Everything goes through one master gain, so M mutes all of it.
 let ctx = null, master = null, windBed = null;
@@ -85,11 +86,12 @@ export function createSignal(scene) {
     t: Infinity, count: 0, fired: 0, rings, farRings,
     pulses: [], keeperCount: 0,
     // Someone else (the keeper) taps the same signal at a spot in the world.
-    pulse(x, y, z) { signal.pulses.push({ t: 0, fired: 0, x, y, z }); signal.keeperCount++; },
+    pulse(x, y, z) { signal.pulses.push({ t: -WINDUP, fired: 0, x, y, z }); signal.keeperCount++; },
     get busy() { return signal.t < LOCK; },
     onDone: null,
     update(dt, presses, tam) {
-      if (presses.includes('Space') && !signal.busy) { signal.t = 0; signal.fired = 0; signal.count++; }
+      // Anticipation: Tam raises the lantern for half a second before the first beat.
+      if (presses.includes('Space') && !signal.busy) { signal.t = -WINDUP; signal.fired = 0; signal.count++; tam.raiseT = WINDUP + 1.3; }
       if (signal.t < LOCK) {
         const prev = signal.t;
         signal.t += dt;

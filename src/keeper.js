@@ -13,7 +13,7 @@ const SEG = RAIL.slice(1).map((p, i) => p.distanceTo(RAIL[i]));
 const ARC = SEG.reduce((a, l) => (a.push(a[a.length - 1] + l), a), [0]);
 export const STATIONS = { pavilion: 0, niche: ARC[3], door: ARC[ARC.length - 1] };
 const SHELTERS = [STATIONS.pavilion, STATIONS.niche, STATIONS.door];
-const SPEED = 3.6;
+const SPEED = 4.4;   // fast enough to reach the door inside one lull, with the signal and his half-second set-off
 
 function pointAt(s) {
   for (let i = 0; i < SEG.length; i++) {
@@ -77,7 +77,8 @@ export function createKeeper(scene) {
     release() { if (keeper.state === 'holding') keeper.state = 'waiting'; },
     // Head for the door (from wherever he waits on the rail).
     go() {
-      if (keeper.state === 'waiting' || keeper.state === 'stopped') { keeper.state = 'walking'; keeper.target = STATIONS.door; }
+      // Anticipation: he turns to the door and leans forward for half a second before he walks.
+      if (keeper.state === 'waiting' || keeper.state === 'stopped') { keeper.resume = keeper.state; keeper.state = 'readying'; keeper.readyT = 0; }
     },
     // Gust coming (or bridge let go): duck into the nearest shelter point and stop.
     takeCover() {
@@ -86,6 +87,12 @@ export function createKeeper(scene) {
       keeper.target = best; keeper.state = 'walking'; keeper.coverPending = true;
     },
     update(dt, wind, bridge, tam) {
+      if (keeper.state === 'readying') {
+        keeper.readyT += dt;
+        mesh.rotation.z = -0.25 * Math.min(1, keeper.readyT / 0.25);
+        if (wind.phase !== 'lull' || !bridge.held) { keeper.state = keeper.resume; mesh.rotation.z = 0; }
+        else if (keeper.readyT >= 0.5) { keeper.state = 'walking'; keeper.target = STATIONS.door; mesh.rotation.z = 0; }
+      }
       if (keeper.state === 'walking') {
         const danger = wind.phase !== 'lull' || !bridge.held;
         if (danger && !keeper.coverPending && keeper.target === STATIONS.door) keeper.takeCover();

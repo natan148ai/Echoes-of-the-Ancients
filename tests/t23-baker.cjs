@@ -37,12 +37,12 @@ const { withGame, check } = require('./helpers.cjs');
     await page.waitForTimeout(100);
     const p1 = await st();
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(200);                // let a frame read the key before Tam is moved
+    await page.waitForTimeout(800);                // Tam reaches for half a second (4.3) before Tam is moved
     await page.evaluate(() => __game.tam.pos.set(-19.2, 19.0));
     await page.waitForTimeout(100);
     const p2 = await st();
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(800);
     const p3 = await st();
     check('plank: "take" prompt, then "place" at the stuck wheel', p1.prompt === 'plank' && p2.prompt === 'wheel' && p3.plank === 'placed', `${p1.prompt} → ${p2.prompt} → ${p3.plank} ` + JSON.stringify([p1, p2]));
 

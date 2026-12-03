@@ -29,7 +29,7 @@ function bot(page) {
         await page.waitForTimeout(25);
       }
     },
-    async press(key) { await page.keyboard.press(key); await page.waitForTimeout(200); },
+    async press(key) { await page.keyboard.press(key); await page.waitForTimeout(key === 'Enter' ? 800 : 200); },   // Enter: 0.5 s reach first (4.3)
     // Wait (standing still) until the next lull begins.
     async waitForNextLull(timeout = 12000) {
       await page.waitForFunction(() => __game.wind.phase !== 'lull', null, { timeout });

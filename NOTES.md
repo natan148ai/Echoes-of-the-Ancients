@@ -187,3 +187,11 @@ Simplest set to reach ~6 min: 1 + 2 + 5. With 3 and 4 as well: ~7–8 min.
 - Assumption: M toggles mute (the brief names no key). A small corner label shows "M · sound on/off".
 - Sound starts on the first key press (browsers allow audio only after a gesture).
 - Every sound has a visual twin (gust cues, light rings, raised hands), so the game reads the same muted.
+
+## 4.3 Anticipation (test: t44-anticipation)
+- Tam leans in and dips for 0.5 s before every Enter action takes effect (take, place, hang, grab, let go).
+- Signal: Tam raises the lantern 0.5 s before the first beat. The keeper's hand goes up 0.5 s before his own taps.
+- The keeper leans toward the door for 0.5 s before he walks. The baker braces against the cart before each push
+  (0.8 s the first time, 0.5 s after every gust).
+- Assumption: to keep "signal at the start of a lull → keeper reaches the door before the next gust" true with the added
+  1 s of gestures, the keeper walks a little faster (4.4 m/s instead of 3.6).

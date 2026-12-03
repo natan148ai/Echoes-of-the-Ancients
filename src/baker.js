@@ -68,10 +68,16 @@ export function createBaker(scene, interact) {
     update(dt, wind, tam) {
       if (st.state === 'freeing') {
         st.freeT += dt;
+        baker.rotation.z = 0.3 * Math.sin(Math.min(1, st.freeT / 0.8) * Math.PI);   // braces against the cart
         stuckWheel.position.y += (0.95 - stuckWheel.position.y) * Math.min(1, dt * 6);
-        if (st.freeT > 0.8) st.state = 'rolling';
+        if (st.freeT > 0.8) { st.state = 'rolling'; st.braceT = 0.5; }
       }
-      if (st.state === 'rolling' && wind.phase === 'lull') {
+      // Anticipation: before each push (first one and after every gust) the baker leans back for half a second.
+      if (st.state === 'rolling' && wind.phase !== 'lull') st.braceT = 0;
+      if (st.state === 'rolling' && wind.phase === 'lull' && (st.braceT || 0) < 0.5) {
+        st.braceT = (st.braceT || 0) + dt;
+        baker.rotation.z = 0.3 * Math.sin(Math.min(1, st.braceT / 0.5) * Math.PI);
+      } else if (st.state === 'rolling' && wind.phase === 'lull') {
         st.s = Math.min(st.s, st.total);
         st.s += SPEED * dt;
         let s = st.s, i = 0;
@@ -96,7 +102,7 @@ export function createBaker(scene, interact) {
       if (st.state === 'stuck') cart.position.z += Math.sin(performance.now() / 120) * 0.02;
     },
     // Test helper: jump to the end (cart parked in the doorway).
-    finish() { st.plank = 'placed'; st.state = 'rolling'; st.s = 1e3; st.update(0, { phase: 'lull' }, { pos: new THREE.Vector2(), mesh: { rotation: { y: 0 } } }); },
+    finish() { st.plank = 'placed'; st.state = 'rolling'; st.braceT = 0.5; st.s = 1e3; st.update(0, { phase: 'lull' }, { pos: new THREE.Vector2(), mesh: { rotation: { y: 0 } } }); },
     mesh: { cart, baker, plank, shoulder, stuckWheel },
   };
 
