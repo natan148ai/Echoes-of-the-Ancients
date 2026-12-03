@@ -128,3 +128,12 @@ Assumptions and measurements, as CLAUDE.md asks.
   (short-short-long, quieter, rings at his feet) at the start of every lull: "go now". Assumption from the scene text
   ("he taps a signal when it's possible to cross").
 - Phase 1 tests updated for the niches' new places.
+
+## 3.3 (end to end)
+- At the house: "⏎ hang the light" under the dark window. The window lights up, the lantern stays on its hook, and the keeper
+  lets go of his lever: he is now alone on the far side. The rest is the phase 1 finale (hold the east lever, signal, he crosses
+  in two hops, the tune starts at the door). When the tune starts the objective line goes away; nothing else happens after.
+- Guide steps (beam after 12 s idle): lantern → plank → wheel → through the alley → cross → hang the light → hold the lever
+  (then the beam moves to the keeper) → keeper inside.
+- Full run with the keys (`t33-full`): about 1.2–1.4 min of game time for a player who knows the way. The jam brief asks for
+  6–12 minutes: content length is for later stages, noted in the open-items list.

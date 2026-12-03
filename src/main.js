@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createCamera } from './camera.js';
-import { ZONES, zoneFor, LANTERN, BRIDGE, LEVER, NICHES, CRATE, FIRST_WARNING_AFTER } from './layout.js';
+import { ZONES, zoneFor, LANTERN, BRIDGE, LEVER, NICHES, HOOK, CRATE, FIRST_WARNING_AFTER } from './layout.js';
 import { buildWorld, mat, GREY, WARM } from './world.js';
 import { createBridge } from './bridge.js';
 import { createPerf } from './perf.js';
@@ -37,7 +37,7 @@ shelters.push({ id: 'crate', contains: (x, z) => Math.abs(x - CRATE.x) < CRATE.h
 signal.onDone = () => { keeper.answer(bridge); baker.answer(tam); };
 
 // --- Story state -------------------------------------------------------------
-const story = { lanternTaken: false };
+const story = { lanternTaken: false, lampHung: false };
 
 // Opening: the lantern waits next to Tam.
 const groundLantern = new THREE.Group();
@@ -56,6 +56,18 @@ interact.add({
     wind.start(FIRST_WARNING_AFTER);
   },
 });
+// At the study house: hang the lantern under the dark window. The window lights; the keeper lets go of his lever.
+interact.add({
+  id: 'hook', label: 'hang the light', reach: 1.5,
+  pos: () => new THREE.Vector3(HOOK.x, HOOK.y, HOOK.z),
+  available: () => story.lanternTaken && !story.lampHung && tam.pos.x > BRIDGE.x1,
+  act: () => {
+    story.lampHung = true; tam.lantern.visible = false;
+    groundLantern.position.set(HOOK.x, HOOK.y, HOOK.z + 0.15); groundLantern.visible = true;
+    world.lightWindow();
+    keeper.release();
+  },
+});
 const objective = createObjective('Bring the light to the old house across the bridge');
 
 const v3 = (x, z, y = 1) => new THREE.Vector3(x, y, z);
@@ -65,7 +77,9 @@ const guide = createGuide(scene, [
   { id: 'wheel', done: () => baker.state !== 'stuck', target: () => baker.wheelPos() },
   { id: 'alley', done: () => baker.state === 'parked' && tam.pos.y < 7, target: () => v3(baker.pos.x, baker.pos.y + 1.6) },
   { id: 'cross', done: () => tam.pos.x > BRIDGE.x1, target: () => v3(BRIDGE.x1 + 1, 0) },
-  { id: 'lever', done: () => lever.everHeld, target: () => v3(LEVER.x, LEVER.z) },
+  { id: 'lamp', done: () => story.lampHung, target: () => v3(HOOK.x, HOOK.z) },
+  // Hold the lever and signal the keeper over: done once he sets off. While Tam holds it, the beam moves to the keeper.
+  { id: 'lever', done: () => !['holding', 'waiting'].includes(keeper.state), target: () => (lever.held ? v3(keeper.pos.x, keeper.pos.y) : v3(LEVER.x, LEVER.z)) },
   { id: 'keeper', done: () => keeper.state === 'inside', target: () => v3(keeper.pos.x, keeper.pos.y) },
 ]);
 
@@ -74,6 +88,7 @@ keeper.onThreshold = () => {
   ending.crossedAt = game.time;
   audio.melody();
   ending.melodyAt = game.time;
+  objective.set('');
 };
 const perf = createPerf(renderer, camera);
 if (perf.stressMesh) scene.add(perf.stressMesh);
@@ -93,7 +108,7 @@ const game = { renderer, scene, camera, world, bridge, tam, baker, wind, lever, 
     if (!story.lanternTaken) interact.items.find((i) => i.id === 'lantern').act();
     if (stage !== 'alley') baker.finish();
     if (stage === 'bridge') tam.pos.set(BRIDGE.x0 - 1, 0);
-    if (stage === 'finale') { tam.pos.set(13.0, 1.4); keeper.release(); }
+    if (stage === 'finale') { tam.pos.set(18.3, 1.5); interact.items.find((i) => i.id === 'hook').act(); tam.pos.set(13.0, 1.4); }
     camera.setZone(zoneFor(tam.pos.x, tam.pos.y, true), true);
   },
 };
