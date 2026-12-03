@@ -103,3 +103,8 @@ Assumptions and measurements, as CLAUDE.md asks.
 - The strip right behind the cart (1.9 m) is a moving shelter. If Tam is blown back, he lands in the cart's lee where it is now.
 - Signal near the baker (within 12 m): he raises a hand for 1.6 s and hums three low notes. He answers whether or not he's been helped.
 - The baker is not solid (Tam can walk through him): simplest, and he never blocks the way.
+
+## 2.4 (one path)
+- Route: yard → lane → alley → river path → plaza by the pavilion. The alley is the only connection (checked on a 0.2 m grid
+  with the game's own walk test: closing the alley, or the stuck cart, cuts the pavilion off).
+- `tests/bot.cjs` is a keyboard "player" used by the end-to-end tests: it walks to points with the arrows and waits out gusts.
