@@ -6,6 +6,7 @@ const { withGame, check } = require('./helpers.cjs');
   await withGame(async ({ page, url, errors }) => {
     await page.goto(url + '?test');
     await page.waitForFunction(() => window.__frames > 3);
+    await page.evaluate(() => __game.skipTo('finale'));
     // Count every tone the game schedules.
     await page.evaluate(() => {
       const O = OscillatorNode.prototype.start; window.__tones = [];

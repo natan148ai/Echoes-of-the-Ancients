@@ -1,24 +1,26 @@
 import * as THREE from 'three';
-import { BRIDGE, NICHE, TAM_START } from './layout.js';
-import { mat } from './world.js';
+import { AREAS, SOLIDS, NICHES, nicheArea, TAM_START, BRIDGE } from './layout.js';
+import { mat, WARM } from './world.js';
 
 const SPEED = 3.2;
-const R = 0.3;
+export const R = 0.3;
 
-// Walkable rectangles for Tam's centre, and solid blocks inside them.
-export const WALK = [
-  { x0: -19.5, x1: -11.9, z0: -3.5, z1: 3.5 },                                   // west bank
-  { x0: BRIDGE.x0 - 0.2, x1: BRIDGE.x1 + 0.2, z0: -BRIDGE.halfWidth + R, z1: BRIDGE.halfWidth - R }, // deck
-  { x0: NICHE.x - NICHE.halfLen + R, x1: NICHE.x + NICHE.halfLen - R, z0: -BRIDGE.halfWidth - NICHE.depth + 0.15 + R, z1: 0 }, // niche
-  { x0: 11.9, x1: 19.5, z0: -3.5, z1: 3.5 },                                     // east bank
-];
-export const SOLID = [
-  { x0: -16.6 - R, x1: -14.4 + R, z0: -2.7 - R, z1: -0.5 + R }, // pavilion
-  { x0: 15.2 - R, x1: 19.2 + R, z0: -3.0 - R, z1: 1.0 + R },    // house
-  { x0: 13.4 - R, x1: 13.8 + R, z0: 1.8 - R, z1: 2.2 + R },     // lever post
-];
 const inside = (r, x, z) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
-export const walkable = (x, z) => WALK.some((r) => inside(r, x, z)) && !SOLID.some((r) => inside(r, x, z));
+const areas = () => [...AREAS, ...NICHES.map(nicheArea)];
+const inArea = (x, z) => areas().some((r) => inside(r, x, z));
+// Moving solids (e.g. the cart) register here: objects with rect() → {x0,x1,z0,z1} or null.
+export const dynamicSolids = [];
+function solidAt(x, z) {
+  for (const s of SOLIDS) if (x > s.x0 - R && x < s.x1 + R && z > s.z0 - R && z < s.z1 + R) return true;
+  for (const d of dynamicSolids) { const s = d.rect(); if (s && x > s.x0 - R && x < s.x1 + R && z > s.z0 - R && z < s.z1 + R) return true; }
+  return false;
+}
+// Tam's whole body (radius R) must be on walking surface, and clear of solids.
+export function walkable(x, z) {
+  const d = R * 0.7071;
+  return inArea(x, z) && inArea(x + R, z) && inArea(x - R, z) && inArea(x, z + R) && inArea(x, z - R)
+    && inArea(x + d, z + d) && inArea(x + d, z - d) && inArea(x - d, z + d) && inArea(x - d, z - d) && !solidAt(x, z);
+}
 
 export function createTam(scene) {
   const mesh = new THREE.Group();
@@ -28,23 +30,34 @@ export function createTam(scene) {
   const nose = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), mat(0x3f4a57));
   nose.position.set(0.28, 1.0, 0);
   mesh.add(nose);
+  // Lantern carried at the side (shown once taken). Its flame leans when a gust is coming.
+  const lantern = new THREE.Group();
+  lantern.position.set(0.1, 0.75, 0.38);
+  lantern.add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.2), mat(0x5e6670)));
+  const flame = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.18, 0.07), new THREE.MeshBasicMaterial({ color: WARM }));
+  flame.position.y = 0.2;
+  lantern.add(flame);
+  lantern.visible = false;
+  mesh.add(lantern);
   scene.add(mesh);
 
   const tam = {
-    mesh, pos: new THREE.Vector2(TAM_START.x, TAM_START.z),
+    mesh, lantern, flame, pos: new THREE.Vector2(TAM_START.x, TAM_START.z),
     frozen: false,      // true while holding the lever or being blown back
+    holding: false,     // holding the east lever
+    blownBack: false,
     offWalk: 0,         // frames spent outside walkable space (should stay 0)
+    walkable,
     move(dir, dt) {
       if (dir.lengthSq() === 0) return;
       dir.normalize().multiplyScalar(SPEED * dt);
-      // Slide along edges: try full move, then each axis.
       const p = tam.pos;
       if (walkable(p.x + dir.x, p.y + dir.y)) p.add(dir);
       else if (walkable(p.x + dir.x, p.y)) p.x += dir.x;
       else if (walkable(p.x, p.y + dir.y)) p.y += dir.y;
       mesh.rotation.y = Math.atan2(-dir.y, dir.x);
     },
-    update(dt, input, bridge) {
+    update(dt, input, bridge, windIntensity = 0) {
       if (!tam.frozen) {
         const d = new THREE.Vector2(
           (input.isDown('ArrowRight') ? 1 : 0) - (input.isDown('ArrowLeft') ? 1 : 0),
@@ -52,8 +65,12 @@ export function createTam(scene) {
         );
         tam.move(d, dt);
       }
-      if (!walkable(tam.pos.x, tam.pos.y)) tam.offWalk++;
-      mesh.position.set(tam.pos.x, bridge.heightAt(tam.pos.x), tam.pos.y);
+      if (!tam.blownBack && !walkable(tam.pos.x, tam.pos.y)) tam.offWalk++;
+      const onDeck = tam.pos.x > BRIDGE.x0 && tam.pos.x < BRIDGE.x1;
+      if (!tam.blownBack) mesh.position.set(tam.pos.x, onDeck ? bridge.heightAt(tam.pos.x) : 1.0, tam.pos.y);
+      // Wind lean of the flame (always toward +z, the downwind side), in Tam's local frame.
+      const lean = windIntensity * 0.9;
+      flame.rotation.set(Math.cos(mesh.rotation.y) * lean, 0, Math.sin(mesh.rotation.y) * lean);
     },
   };
   return tam;

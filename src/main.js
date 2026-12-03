@@ -1,15 +1,17 @@
 import * as THREE from 'three';
 import { createCamera } from './camera.js';
-import { PLAY_BOUNDS } from './layout.js';
-import { buildWorld } from './world.js';
+import { ZONES, zoneFor, LANTERN, BRIDGE, LEVER, CRATE, FIRST_WARNING_AFTER } from './layout.js';
+import { buildWorld, mat, GREY, WARM } from './world.js';
 import { createBridge } from './bridge.js';
 import { createPerf } from './perf.js';
 import { input } from './input.js';
-import { createTam } from './tam.js';
-import { createWind } from './wind.js';
+import { createTam, dynamicSolids } from './tam.js';
+import { createBaker } from './baker.js';
+import { createWind, shelters } from './wind.js';
 import { createLever } from './lever.js';
 import { createKeeper } from './keeper.js';
 import { createSignal, audio } from './signal.js';
+import { createInteract, createObjective, createGuide } from './interact.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -20,13 +22,53 @@ const scene = new THREE.Scene();
 const camera = createCamera();
 const world = buildWorld(scene);
 const bridge = createBridge(scene);
+const interact = createInteract(camera);
 
 const tam = createTam(scene);
 const wind = createWind(scene);
-const lever = createLever(scene);
+const lever = createLever(scene, interact);
 const keeper = createKeeper(scene);
 const signal = createSignal(scene);
-signal.onDone = () => keeper.answer(bridge);
+const baker = createBaker(scene, interact);
+dynamicSolids.push(baker);
+shelters.push(baker.shelter);
+// Lee of the crate: the strip of lane just south of it.
+shelters.push({ id: 'crate', contains: (x, z) => Math.abs(x - CRATE.x) < CRATE.half - 0.05 && z >= CRATE.z1 && z <= 21.5 });
+signal.onDone = () => { keeper.answer(bridge); baker.answer(tam); };
+
+// --- Story state -------------------------------------------------------------
+const story = { lanternTaken: false };
+
+// Opening: the lantern waits next to Tam.
+const groundLantern = new THREE.Group();
+groundLantern.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.3), mat(GREY.dark)));
+const glow = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.22, 0.1), new THREE.MeshBasicMaterial({ color: WARM }));
+glow.position.y = 0.3;
+groundLantern.add(glow);
+groundLantern.position.set(LANTERN.x, 1.2, LANTERN.z);
+scene.add(groundLantern);
+interact.add({
+  id: 'lantern', label: 'take', reach: 1.6,
+  pos: () => groundLantern.position,
+  available: () => !story.lanternTaken,
+  act: () => {
+    story.lanternTaken = true; groundLantern.visible = false; tam.lantern.visible = true;
+    wind.start(FIRST_WARNING_AFTER);
+  },
+});
+const objective = createObjective('Bring the light to the old house across the bridge');
+
+const v3 = (x, z, y = 1) => new THREE.Vector3(x, y, z);
+const guide = createGuide(scene, [
+  { id: 'lantern', done: () => story.lanternTaken, target: () => groundLantern.position },
+  { id: 'plank', done: () => baker.plank !== 'ground', target: () => baker.mesh.plank.position },
+  { id: 'wheel', done: () => baker.state !== 'stuck', target: () => baker.wheelPos() },
+  { id: 'alley', done: () => baker.state === 'parked' && tam.pos.y < 7, target: () => v3(baker.pos.x, baker.pos.y + 1.6) },
+  { id: 'cross', done: () => tam.pos.x > BRIDGE.x1, target: () => v3(BRIDGE.x1 + 1, 0) },
+  { id: 'lever', done: () => lever.everHeld, target: () => v3(LEVER.x, LEVER.z) },
+  { id: 'keeper', done: () => keeper.state === 'inside', target: () => v3(keeper.pos.x, keeper.pos.y) },
+]);
+
 const ending = { melodyAt: null, crossedAt: null };
 keeper.onThreshold = () => {
   ending.crossedAt = game.time;
@@ -43,9 +85,17 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-const game = { renderer, scene, camera, world, bridge, tam, wind, lever, keeper, signal, ending, perf, frames: 0, time: 0,
-  bounds: PLAY_BOUNDS,
+const game = { renderer, scene, camera, world, bridge, tam, baker, wind, lever, keeper, signal, ending, perf, interact, guide, story, objective,
+  frames: 0, time: 0, zones: ZONES,
   project: (p) => { const v = new THREE.Vector3(...p).project(camera); return [v.x, v.y]; },
+  // Test/debug helper: jump the story ahead (used by the automated finish tests only).
+  skipTo(stage) {
+    if (!story.lanternTaken) interact.items.find((i) => i.id === 'lantern').act();
+    if (stage !== 'alley') baker.finish();
+    if (stage === 'bridge') tam.pos.set(BRIDGE.x0 - 1, 0);
+    if (stage === 'finale') tam.pos.set(13.0, 1.4);
+    camera.setZone(zoneFor(tam.pos.x, tam.pos.y, true), true);
+  },
 };
 window.__game = game;
 
@@ -53,13 +103,19 @@ const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   game.time += dt;
-  const presses = input.take();
-  lever.update(dt, presses, tam, bridge);
+  let presses = input.take();
+  if (lever.update(dt, presses, tam)) presses = presses.filter((p) => p !== 'Enter');
+  if (!tam.blownBack) interact.update(presses, tam);
+  bridge.held = lever.held;
   bridge.update(dt, game.time);
-  wind.update(dt, tam, bridge);
-  tam.update(dt, input, bridge);
+  wind.update(dt, tam);
+  baker.update(dt, wind, tam);
+  tam.update(dt, input, bridge, wind.intensity);
   keeper.update(dt, wind, bridge, tam);
   signal.update(dt, presses, tam);
+  guide.update(dt);
+  camera.setZone(game.cameraLock || zoneFor(tam.pos.x, tam.pos.y, story.lanternTaken));
+  camera.update(dt);
   renderer.render(scene, camera);
   perf.frame();
   game.frames++;

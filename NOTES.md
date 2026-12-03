@@ -67,3 +67,44 @@ Assumptions and measurements, as CLAUDE.md asks.
   instead of going in; reaching the door now always counts. (b) At 3 m/s the niche→door hop (5.3 s) could never fit
   in what was left of a 5.5 s lull after the 0.75 s signal. Now 3.6 m/s and a 6 s lull: ~0.8 s of slack,
   so the player has to signal promptly once a gust has passed.
+
+## 2.1 (opening)
+- The world is now one route: yard (start) → lane → alley → river path → pavilion → bridge → study house.
+  Village blocks are kept low (0.7 m) so the high camera never loses Tam behind them.
+- Camera zones (replaces the single fixed frame of 0.3): open (before the lantern is taken: yard + bridge + dark window),
+  village, river, bridge. Each zone's box is fully framed at every window size; moving between zones glides for 0.8 s.
+  0.3's test now checks every zone in all five sizes.
+- The house's door and window moved to its south face, so the camera can see them (a west face is edge-on to this camera).
+  The keeper's last rail point moved with the door.
+- Lantern starts 1.3 m from Tam: one Enter takes it, no walking needed. Prompt "⏎ take" floats over it.
+  Assumption: the same small prompt is reused for every Enter action (take, hold, etc.); without it the later Enter actions can't be found.
+- Objective line (one line, top centre): "Bring the light to the old house across the bridge".
+- Guiding beam: a tall column of light over the next goal. Appears after 12 s with no step completed; any completed step hides it and restarts the count.
+  Steps: lantern → (later tasks add theirs) → cross → hold lever → keeper inside.
+- Wind is calm until the lantern is taken.
+- Holding the lever now protects the one who holds it (Tam at the lever), not everyone on the deck. Otherwise, with the
+  keeper holding the bridge while Tam crosses (story), the crossing would have no wind at all. 1.3's test checks this.
+- Tests use `__game.skipTo('bridge' | 'finale')` to jump the story ahead.
+- Not tested with people: "a new player takes the lantern within 10 s" needs a real playtest. Automated check: the lantern,
+  prompt and objective are on screen at the first frame in all sizes, and one Enter takes it.
+
+## 2.2 (first gust, crate)
+- Exposed ground: the lane east of the yard, the alley, and the bridge deck. Everything else is sheltered.
+- The crate sits on the north (upwind) edge of the lane; the strip just south of it is out of the wind.
+- The first warning starts 2.0 s after the lantern is taken. A player who walks straight on is then 3 m short of the crate,
+  with 1.25 s of warning: enough to stop behind it. Walking on through the gust → blown back to the last shelter passed.
+- Not tested with people: "a new player finds the crate without explanation" needs a playtest.
+
+## 2.3 (baker and cart)
+- The cart is stuck at the alley mouth and fills the alley's width: the only way on is to help.
+- The plank lies by the lane corner ("⏎ take"); at the stuck rear wheel it becomes "⏎ place plank". 0.8 s later the cart is free.
+- The baker pushes it north up the alley at 1.3 m/s, only during lulls (stops at the warning), then into the bakery doorway.
+  The full trip takes about 13–14 s, so the player follows it through at least one gust.
+- The strip right behind the cart (1.9 m) is a moving shelter. If Tam is blown back, he lands in the cart's lee where it is now.
+- Signal near the baker (within 12 m): he raises a hand for 1.6 s and hums three low notes. He answers whether or not he's been helped.
+- The baker is not solid (Tam can walk through him): simplest, and he never blocks the way.
+
+## 2.4 (one path)
+- Route: yard → lane → alley → river path → plaza by the pavilion. The alley is the only connection (checked on a 0.2 m grid
+  with the game's own walk test: closing the alley, or the stuck cart, cuts the pavilion off).
+- `tests/bot.cjs` is a keyboard "player" used by the end-to-end tests: it walks to points with the arrows and waits out gusts.

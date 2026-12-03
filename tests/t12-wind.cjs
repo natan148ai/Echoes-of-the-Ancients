@@ -5,6 +5,7 @@ const { withGame, check } = require('./helpers.cjs');
   await withGame(async ({ page, url, errors }) => {
     await page.goto(url + '?test');
     await page.waitForFunction(() => window.__frames > 3);
+    await page.evaluate(() => __game.skipTo('finale'));
 
     // Pattern + warning length, sampled from the running game.
     const trace = await page.evaluate(async () => {

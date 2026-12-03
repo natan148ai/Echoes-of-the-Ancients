@@ -8,6 +8,7 @@ export function createPerf(renderer, camera) {
   const base = Math.min(window.devicePixelRatio, 2);
   const el = document.createElement('div');
   el.style.cssText = 'position:fixed;left:8px;top:8px;padding:6px 8px;font:12px monospace;color:#F3E6C8;background:rgba(0,0,0,.55);white-space:pre;display:none;z-index:10;pointer-events:none';
+  el.id = 'perf';
   document.body.appendChild(el);
   window.addEventListener('keydown', (e) => {
     if (e.code === 'F3') { e.preventDefault(); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }

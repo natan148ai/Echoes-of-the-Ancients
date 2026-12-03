@@ -5,6 +5,7 @@ const { withGame, check } = require('./helpers.cjs');
   await withGame(async ({ page, url, errors }) => {
     await page.goto(url + '?test');
     await page.waitForFunction(() => window.__frames > 3);
+    await page.evaluate(() => __game.skipTo('finale'));
     // Plank motion over 1 s (max |rotation| across planks).
     const motion = () => page.evaluate(async () => {
       let m = 0; const t0 = performance.now();
@@ -26,13 +27,12 @@ const { withGame, check } = require('./helpers.cjs');
     const p0 = await page.evaluate(() => __game.tam.pos.x);
     await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(500); await page.keyboard.up('ArrowLeft');
     const p1 = await page.evaluate(() => __game.tam.pos.x);
-    // Wind does not push while held, even on the open deck (forced here to prove it).
+    // The wind does not push the one holding the lever: run a full gust and count knock-backs.
     const pushed = await page.evaluate(async () => {
       const g = __game, raf = () => new Promise((r) => requestAnimationFrame(r));
-      const h = g.wind.hits, keep = g.tam.pos.clone();
-      g.tam.pos.set(6, 0); g.wind.t = 6.0 + 1.25 + 0.3;
-      for (let i = 0; i < 30; i++) await raf();
-      const n = g.wind.hits - h; g.tam.pos.copy(keep); return n;
+      const h = g.wind.hits; g.wind.t = 6.0 + 0.5;
+      const t0 = performance.now(); while (performance.now() - t0 < 2500) await raf();
+      return g.wind.hits - h;
     });
     await page.keyboard.press('Enter');
     await page.waitForTimeout(2500);
