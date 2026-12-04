@@ -1,21 +1,22 @@
 // 4.4: replay hints. Two full keyboard runs: a first-time run, then a second run where the player signals in the lane.
 // The second run must show at least two things the first did not. The keeper's far taps are heard in the opening of both.
 const { withGame, check } = require('./helpers.cjs');
-const { bot, playToRiver } = require('./bot.cjs');
+const { bot, playToRiver, waitGame } = require('./bot.cjs');
 
 async function fullRun(page, url, { signalInLane }) {
   await page.goto(url + '?test');
   await page.waitForFunction(() => window.__frames > 3);
   const b = bot(page);
   // Opening: wait a little before taking the lantern; the keeper taps far across the river.
-  await page.waitForTimeout(9500);
+  // The first far tap comes at 8.5 s of game time (+0.5 s raise); wait on game time, not the wall clock.
+  await page.waitForFunction(() => __game.time >= 10, null, { timeout: 60000, polling: 'raf' });
   const opening = await page.evaluate(() => ({ taps: __game.replay.seen.farTaps, rings: __game.signal.farRings.length, zone: __game.camera.zone }));
   if (signalInLane) {
     // Second play: stop in the crate's lee and give the signal there.
     await b.press('Enter');
     await b.walkTo(-26, 20.6);
     await b.waitForNextLull();
-    await b.press('Space'); await page.waitForTimeout(1800);
+    await b.press('Space'); await waitGame(page, 2.0);
     // Continue as usual (playToRiver starts with Enter: harmless, there is nothing left to take here).
   }
   await playToRiver(page, b);
@@ -33,7 +34,7 @@ async function fullRun(page, url, { signalInLane }) {
     if ((await page.evaluate(() => __game.keeper.state)) !== 'stopped') break;
   }
   await page.waitForFunction(() => __game.keeper.state === 'inside', null, { timeout: 15000 });
-  await page.waitForTimeout(5000);
+  await waitGame(page, 5);
   const seen = await page.evaluate(() => ({ ...__game.replay.seen, bridgeHits: __game.replay.bridgeHits, card: document.getElementById('card').style.display }));
   return { opening, seen };
 }

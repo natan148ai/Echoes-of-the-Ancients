@@ -54,7 +54,7 @@ export function createTam(scene) {
     startGesture(kind, then, face) {
       if (tam.gesture) return false;
       if (face) mesh.rotation.y = Math.atan2(-(face.z - tam.pos.y), face.x - tam.pos.x);
-      tam.gesture = { kind, t: 0, dur: tam.WINDUP, then };
+      tam.gesture = { kind, t: 0, dur: tam.WINDUP, then, fresh: true };
       return true;
     },
     offWalk: 0,         // frames spent outside walkable space (should stay 0)
@@ -87,7 +87,9 @@ export function createTam(scene) {
       if (tam.gesture && tam.blownBack) tam.gesture = null;
       if (tam.gesture) {
         const g = tam.gesture;
-        g.t += dt;
+        // Count from the next frame: the frame that started it already spent its dt before the key press,
+        // so counting it would shorten the gesture by one frame (noticeable at low frame rates).
+        if (g.fresh) g.fresh = false; else g.t += dt;
         if (g.t >= g.dur) { tam.gesture = null; g.then && g.then(); }
       }
       // Pose: lean forward and dip while reaching; spring back after.

@@ -1,5 +1,6 @@
 // 1.3: Enter holds the lever, bridge steadies and wind doesn't push; Enter again releases and it sways again.
 const { withGame, check } = require('./helpers.cjs');
+const { waitGame, settle } = require('./bot.cjs');
 
 (async () => {
   await withGame(async ({ page, url, errors }) => {
@@ -19,7 +20,7 @@ const { withGame, check } = require('./helpers.cjs');
     // Walk to the lever: put Tam on the east bank next to it, then press Enter.
     await page.evaluate(() => __game.tam.pos.set(13.0, 1.4));
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(800);   // Tam reaches for half a second first (4.3)
+    await settle(page);   // Tam reaches for half a second first (4.3)
     const held = await page.evaluate(() => __game.lever.held && __game.bridge.held);
     await page.waitForTimeout(2500);
     const during = await motion();

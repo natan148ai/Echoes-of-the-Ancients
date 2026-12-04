@@ -75,7 +75,7 @@ export function createBaker(scene, interact) {
       // Anticipation: before each push (first one and after every gust) the baker leans back for half a second.
       if (st.state === 'rolling' && wind.phase !== 'lull') st.braceT = 0;
       if (st.state === 'rolling' && wind.phase === 'lull' && (st.braceT || 0) < 0.5) {
-        st.braceT = (st.braceT || 0) + dt;
+        st.braceT = st.braceT ? st.braceT + dt : 1e-6;   // first lull frame only starts the brace (full 0.5 s at any frame rate)
         baker.rotation.z = 0.3 * Math.sin(Math.min(1, st.braceT / 0.5) * Math.PI);
       } else if (st.state === 'rolling' && wind.phase === 'lull') {
         st.s = Math.min(st.s, st.total);

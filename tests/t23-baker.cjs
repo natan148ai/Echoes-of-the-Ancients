@@ -1,6 +1,7 @@
 // 2.3: the baker answers the signal with a hum and a raised hand. The cart is stuck; a plank frees it.
 // After helping, the cart moves in the lulls and Tam can walk the alley in its lee without being blown.
 const { withGame, check } = require('./helpers.cjs');
+const { waitGame, settle } = require('./bot.cjs');
 
 (async () => {
   await withGame(async ({ page, url, errors }) => {
@@ -17,8 +18,9 @@ const { withGame, check } = require('./helpers.cjs');
     // Signal → hum + raised hand.
     await page.keyboard.press('Space');
     const peakArm = await page.evaluate(async () => {
-      let m = 0; const t0 = performance.now();
-      while (performance.now() - t0 < 2000) { m = Math.max(m, -__game.baker.mesh.shoulder.rotation.x); await new Promise((r) => requestAnimationFrame(r)); }
+      // 3 s of game time: 0.5 s raise + 1.15 s signal, then the baker's hand goes up.
+      let m = 0; const t0 = __game.time;
+      while (__game.time - t0 < 3) { m = Math.max(m, -__game.baker.mesh.shoulder.rotation.x); await new Promise((r) => requestAnimationFrame(r)); }
       return m;
     });
     const a = { arm: peakArm };
@@ -28,21 +30,21 @@ const { withGame, check } = require('./helpers.cjs');
 
     // The stuck cart blocks the alley.
     await page.evaluate(() => __game.tam.pos.set(-20, 19.6));
-    await page.keyboard.down('ArrowUp'); await page.waitForTimeout(800); await page.keyboard.up('ArrowUp');
+    await page.keyboard.down('ArrowUp'); await waitGame(page, 0.8); await page.keyboard.up('ArrowUp');
     const blocked = await st();
     check('stuck cart blocks the alley', blocked.z > 18.5 && blocked.cart === 'stuck', `Tam z=${blocked.z.toFixed(2)}`);
 
     // Take the plank, put it under the stuck wheel.
     await page.evaluate(() => __game.tam.pos.set(-22.2, 20.6));
-    await page.waitForTimeout(100);
+    await settle(page);
     const p1 = await st();
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(800);                // Tam reaches for half a second (4.3) before Tam is moved
+    await settle(page);                            // Tam reaches for half a second (4.3) before Tam is moved
     await page.evaluate(() => __game.tam.pos.set(-19.2, 19.0));
-    await page.waitForTimeout(100);
+    await settle(page);
     const p2 = await st();
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(800);
+    await settle(page);
     const p3 = await st();
     check('plank: "take" prompt, then "place" at the stuck wheel', p1.prompt === 'plank' && p2.prompt === 'wheel' && p3.plank === 'placed', `${p1.prompt} → ${p2.prompt} → ${p3.plank} ` + JSON.stringify([p1, p2]));
 
@@ -65,7 +67,7 @@ const { withGame, check } = require('./helpers.cjs');
       }
       return { ...log, state: g.baker.state, ms: performance.now() - t0 };
     });
-    await page.waitForTimeout(2500);               // keep walking north out of the alley
+    await waitGame(page, 2.5);                     // keep walking north out of the alley
     await page.keyboard.up('ArrowUp');
     const end = await st();
     check('cart rolls only in lulls', run.movedInLull > 0 && run.movedInGust === 0, `frames moving: lull ${run.movedInLull}, warning/gust ${run.movedInGust}`);

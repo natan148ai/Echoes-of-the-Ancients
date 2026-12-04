@@ -1,5 +1,6 @@
 // Bug fixes after 3.3 (from NOTES.md "Known bugs"). One check per bug.
 const { withGame, check } = require('./helpers.cjs');
+const { waitGame, settle } = require('./bot.cjs');
 const { bot } = require('./bot.cjs');
 
 (async () => {
@@ -65,9 +66,9 @@ const { bot } = require('./bot.cjs');
     // 5. Keeper answers only from the river side.
     const answer = async (x, z) => {
       await g(([x, z]) => { __game.tam.pos.set(x, z); }, [x, z]);
-      await page.waitForTimeout(1600);
+      await waitGame(page, 1.6);
       await page.keyboard.press('Space');
-      return g(async () => { let m = 0; const t0 = performance.now(); while (performance.now() - t0 < 2600) { m = Math.max(m, -__game.keeper.shoulder.rotation.x); await new Promise((r) => requestAnimationFrame(r)); } return m; });   // 2.6 s: the signal now starts after a 0.5 s raise (4.3)
+      return g(async () => { let m = 0; const t0 = __game.time; while (__game.time - t0 < 3) { m = Math.max(m, -__game.keeper.shoulder.rotation.x); await new Promise((r) => requestAnimationFrame(r)); } return m; });   // 3 s of game time: 0.5 s raise + 1.15 s signal, then the hand
     };
     const fromVillage = await answer(-20, 12);
     const fromPlaza = await answer(-14.5, 3);

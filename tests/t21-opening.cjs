@@ -1,6 +1,7 @@
 // 2.1: opening. Lantern next to Tam with a "take" prompt, one objective line, bridge and dark window in view.
 // Guiding beam only after 12 s without progress. (A new-player playtest can't be automated: we check the setup.)
 const { withGame, check } = require('./helpers.cjs');
+const { waitGame, settle } = require('./bot.cjs');
 const SIZES = [[1920, 1080], [1366, 768], [2560, 1440], [3440, 1440], [1024, 640]];
 
 (async () => {
@@ -38,7 +39,7 @@ const SIZES = [[1920, 1080], [1366, 768], [2560, 1440], [3440, 1440], [1024, 640
     await page.screenshot({ path: `${__dirname}/../test-shots/opening-beam.png` });
     // One Enter takes the lantern from where Tam starts.
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(800);   // Tam reaches for half a second first (4.3)
+    await settle(page);   // Tam reaches for half a second first (4.3)
     const after = await page.evaluate(() => ({ taken: __game.story.lanternTaken, carried: __game.tam.lantern.visible, beam: __game.guide.beam.visible, idle: __game.guide.idle }));
     check('Enter takes the lantern (from the start spot, no walking needed)', after.taken && after.carried);
     check('progress hides the beam and restarts the 12 s count', !after.beam && after.idle < 1);

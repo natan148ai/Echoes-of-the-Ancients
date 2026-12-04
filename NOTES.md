@@ -210,3 +210,14 @@ Simplest set to reach ~6 min: 1 + 2 + 5. With 3 and 4 as well: ~7–8 min.
 - They are carved flat so the high camera sees them; the letters warm up with the rest of the world.
 - Assumption: from the bridge camera the carving is too small to read (a niche is ~110 px wide at 1080p), so while Tam
   stands on a stone its words also show larger just above it. Tam waits in the niches anyway, so they get read.
+
+## [opus]
+### PR #5 timing fixes (4 Dec 2026)
+- Gameplay bug: an anticipation (Tam's reach, the signal raise, the keeper's taps, the baker's brace) counted the frame it
+  started in, whose time had passed before the key was read. So it lasted 0.5 s minus one frame: about 0.40 s at 10 fps.
+  Now it counts from the next frame and always lasts at least 0.5 s of game time (src/tam.js, src/signal.js, src/baker.js).
+- Test timing: windows that were measured on the wall clock (some set before 4.3 added 0.5 s) now wait on game time or on
+  game state (tests/bot.cjs `waitGame`, `settle`; t13, t15, t21, t23, t40, t44, t45). Game time runs behind the wall clock
+  when frames take over 0.1 s, so the old fixed waits missed the baker's hand and hum, the keeper's hand, the plank step
+  and the first far tap on slow machines.
+- t44 now also checks each gesture from the frame it actually starts, which is what caught the bug above.

@@ -86,15 +86,16 @@ export function createSignal(scene) {
     t: Infinity, count: 0, fired: 0, rings, farRings,
     pulses: [], keeperCount: 0,
     // Someone else (the keeper) taps the same signal at a spot in the world.
-    pulse(x, y, z, vol = 0.12) { signal.pulses.push({ t: -WINDUP, fired: 0, x, y, z, vol }); signal.keeperCount++; },
+    pulse(x, y, z, vol = 0.12) { signal.pulses.push({ t: -WINDUP, fired: 0, x, y, z, vol, fresh: true }); signal.keeperCount++; },
     get busy() { return signal.t < LOCK; },
     onDone: null,
     update(dt, presses, tam) {
       // Anticipation: Tam raises the lantern for half a second before the first beat.
-      if (presses.includes('Space') && !signal.busy) { signal.t = -WINDUP; signal.fired = 0; signal.count++; tam.raiseT = WINDUP + 1.3; }
+      let fresh = false;
+      if (presses.includes('Space') && !signal.busy) { signal.t = -WINDUP; signal.fired = 0; signal.count++; tam.raiseT = WINDUP + 1.3; fresh = true; }
       if (signal.t < LOCK) {
         const prev = signal.t;
-        signal.t += dt;
+        if (!fresh) signal.t += dt;   // the windup counts from the next frame (full 0.5 s at any frame rate)
         while (signal.fired < BEATS.length && signal.t >= BEATS[signal.fired].at) {
           const b = BEATS[signal.fired++];
           const long = b.len > 0.3;
@@ -106,7 +107,7 @@ export function createSignal(scene) {
       }
       for (let i = signal.pulses.length - 1; i >= 0; i--) {
         const p = signal.pulses[i];
-        p.t += dt;
+        if (p.fresh) p.fresh = false; else p.t += dt;
         while (p.fired < BEATS.length && p.t >= BEATS[p.fired].at) {
           const b = BEATS[p.fired++], long = b.len > 0.3;
           tone(long ? 523 : 659, b.len, 0, 'triangle', p.vol);

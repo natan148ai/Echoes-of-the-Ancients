@@ -1,6 +1,20 @@
 // A simple keyboard "player" for end-to-end tests: walks to points with the arrow keys and waits out gusts.
 const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
+// Wait until `seconds` of game time have passed (game time can run behind the wall clock on slow frames).
+async function waitGame(page, seconds, timeout = 60000) {
+  const t0 = await page.evaluate(() => __game.time);
+  await page.waitForFunction((end) => __game.time >= end, t0 + seconds, { timeout, polling: 'raf' });
+}
+// After a key press: wait until the game has read the key (two frames), no gesture is in progress,
+// and two more frames have run so everything that reads the result next frame (e.g. the bridge reading the lever) has.
+async function settle(page, timeout = 10000) {
+  const f0 = await page.evaluate(() => __game.frames);
+  await page.waitForFunction((f) => __game.frames >= f + 2 && !__game.tam.gesture, f0, { timeout, polling: 'raf' });
+  const f1 = await page.evaluate(() => __game.frames);
+  await page.waitForFunction((f) => __game.frames >= f + 2, f1, { timeout, polling: 'raf' });
+}
+
 function bot(page) {
   const held = new Set();
   const state = () => page.evaluate(() => ({ x: __game.tam.pos.x, z: __game.tam.pos.y, phase: __game.wind.phase, t: __game.wind.t, blown: __game.tam.blownBack, hits: __game.wind.hits, time: __game.time }));
@@ -29,7 +43,8 @@ function bot(page) {
         await page.waitForTimeout(25);
       }
     },
-    async press(key) { await page.keyboard.press(key); await page.waitForTimeout(key === 'Enter' ? 800 : 200); },   // Enter: 0.5 s reach first (4.3)
+    // Enter: wait until the game has read the key and Tam's 0.5 s reach (4.3) is over, however slow the frames are.
+    async press(key) { await page.keyboard.press(key); if (key === 'Enter') await settle(page); else await waitGame(page, 0.2); },
     // Wait (standing still) until the next lull begins.
     async waitForNextLull(timeout = 12000) {
       await page.waitForFunction(() => __game.wind.phase !== 'lull', null, { timeout });
@@ -57,4 +72,4 @@ async function playToRiver(page, b) {
   await b.walkTo(-14.5, 6);                                  // the curve by the river
 }
 
-module.exports = { bot, playToRiver };
+module.exports = { bot, playToRiver, waitGame, settle };
