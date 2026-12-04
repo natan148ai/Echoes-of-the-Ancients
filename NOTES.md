@@ -172,3 +172,6 @@ All use what already exists: walking, shelters, gusts, Enter, the signal.
 6. Finale in three hops instead of two: the keeper also stops at the west niche (needs the rail to have that stop — the rail is
    fixed at three points by CLAUDE.md, so this one needs your OK). +0.5 min.
 Simplest set to reach ~6 min: 1 + 2 + 5. With 3 and 4 as well: ~7–8 min.
+
+## [kimi]
+K1 runs the test suite through Node and pins Playwright 1.65.2. The Windows build/browser smoke test passed on the isolated K1 branch. Earlier checks on a local Stage 4 preview passed 21/23, including the three t3 scenarios. The Windows sound check subsequently passed when tested with the sound fix from PR #5. Performance tracking is in status/kimi.md.
