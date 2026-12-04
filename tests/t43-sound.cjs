@@ -1,11 +1,16 @@
 // 4.2: Web Audio only (no sound files): wind follows the gusts, the taps, a layered tune, and M mutes everything.
 // The "understandable when muted" part is the full run played muted: MUTED=1 node tests/t33-full.cjs (run below).
 const { withGame, check } = require('./helpers.cjs');
-const { execSync } = require('child_process');
 const fs = require('fs');
+const path = require('path');
 
 (async () => {
-  const files = execSync('find dist -type f', { cwd: `${__dirname}/..` }).toString().split('\n').filter(Boolean);
+  // Every file in dist/, listed with Node (portable: no Unix `find`, which on Windows resolves to FIND.EXE).
+  const dist = path.join(__dirname, '..', 'dist');
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.relative(path.join(__dirname, '..'), path.join(dir, e.name)).split(path.sep).join('/')]));
+  const files = walk(dist);
+  check('build output found', files.some((f) => f === 'dist/index.html'), `${files.length} files`);
   check('no audio files in the build', !files.some((f) => /\.(mp3|ogg|wav|m4a|aac|flac)$/i.test(f)), files.join(', '));
   await withGame(async ({ page, url, errors }) => {
     await page.goto(url + '?test');

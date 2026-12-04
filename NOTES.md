@@ -221,3 +221,6 @@ Simplest set to reach ~6 min: 1 + 2 + 5. With 3 and 4 as well: ~7–8 min.
   when frames take over 0.1 s, so the old fixed waits missed the baker's hand and hum, the keeper's hand, the plank step
   and the first far tap on slow machines.
 - t44 now also checks each gesture from the frame it actually starts, which is what caught the bug above.
+- t43-sound listed dist/ with the Unix `find` command, which on Windows runs FIND.EXE instead. It now walks dist/ with Node's
+  fs.readdirSync (recursive, any OS). Same assertion (no .mp3/.ogg/.wav/.m4a/.aac/.flac, any case), plus a check that the
+  listing really found dist/index.html, so an empty list can't pass by accident.
