@@ -224,3 +224,19 @@ Simplest set to reach ~6 min: 1 + 2 + 5. With 3 and 4 as well: ~7–8 min.
 - t43-sound listed dist/ with the Unix `find` command, which on Windows runs FIND.EXE instead. It now walks dist/ with Node's
   fs.readdirSync (recursive, any OS). Same assertion (no .mp3/.ogg/.wav/.m4a/.aac/.flac, any case), plus a check that the
   listing really found dist/index.html, so an empty list can't pass by accident.
+### Stage 4 geometry optimisation (src/world.js `box()`, per the owner's PR #5 comment of 4 Dec)
+- Small rounded boxes: bevel with 1 segment instead of 2. Boxes with width and depth both >= 2 m (ground, river, village
+  blocks and roofs, house, pavilion): plain BoxGeometry, no bevel.
+- Visible change: the large blocks have straight instead of rounded edges. Small things (crate, cart, figures, niches, posts)
+  look the same. Under 0.7% of pixels changed in every `tests/views.cjs` view. Needs the LOOK lane's visual approval.
+- Measured in the cloud container. Renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver),
+  i.e. software rendering. Viewport 1920x1080, opening view, scale locked:
+  | Case | Canvas | Triangles | Draw calls | fps (runs) |
+  |---|---|---|---|---|
+  | before, stress=10 | 672x378 | 18,336 | 142 | 51.4 / 56.6 / 52.6 |
+  | after, stress=10 | 672x378 | 4,800 | 142 | 57.3 / 59.3 / 57.1 |
+  | before, no stress | 1920x1080 | 18,174–18,334 | 139–141 | 14.6 / 15.1 |
+  | after, no stress | 1920x1080 | 4,798 | 141 | 18.8 / 18.3 |
+- t04-perf after the change, 3 runs: PASS each (with stress, auto resolution 35–39%, then 56.8–59.5 fps).
+- Full resolution at 1080p stays far below 45 fps on SwiftShader. The 45 fps acceptance threshold is unchanged.
+  No hardware GPU result: this container has none.

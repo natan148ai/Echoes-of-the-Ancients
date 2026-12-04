@@ -9,10 +9,13 @@ export const WARM = 0xf3e6c8; // used only for light (lamp, signal rings, lit wi
 // `color` is a [sad, fixed] pair (or one colour for both). Toon-shaded; tracked for the return of colour.
 export function mat(color) { return look.material(color); }
 
-// Soft low-poly: boxes get bevelled edges (radius scales with the smallest side).
+// Soft low-poly: small boxes get a one-segment bevel (radius scales with the smallest side).
+// Large surfaces (width and depth both >= 2 m: ground, river, village blocks, roofs) stay plain boxes:
+// their bevel is barely visible from the high camera but cost most of the triangles (measured in PR #5).
 export function box(w, h, d, color, x, y, z) {
   const r = Math.min(0.12, Math.min(w, h, d) * 0.22);
-  const geo = r > 0.015 ? new RoundedBoxGeometry(w, h, d, 2, r) : new THREE.BoxGeometry(w, h, d);
+  const large = w >= 2 && d >= 2;
+  const geo = r > 0.015 && !large ? new RoundedBoxGeometry(w, h, d, 1, r) : new THREE.BoxGeometry(w, h, d);
   const m = new THREE.Mesh(geo, mat(color));
   m.position.set(x, y, z);
   return m;
