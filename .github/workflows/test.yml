@@ -1,0 +1,37 @@
+name: Test
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - 'opus/**'
+      - 'terra/**'
+      - 'kimi/**'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Upload browser test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-artifacts
+          path: |
+            art/review/**
+            test-shots/**
+            test-results/**
+            playwright-report/**
+          if-no-files-found: ignore

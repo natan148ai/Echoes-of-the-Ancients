@@ -175,3 +175,23 @@ Simplest set to reach ~6 min: 1 + 2 + 5. With 3 and 4 as well: ~7–8 min.
 
 ## [kimi]
 K1 runs the test suite through Node and pins Playwright 1.65.2. The Windows build/browser smoke test passed on the isolated K1 branch. Earlier checks on a local Stage 4 preview passed 21/23, including the three t3 scenarios. The Windows sound check subsequently passed when tested with the sound fix from PR #5. Performance tracking is in status/kimi.md.
+
+K2 adds `.github/workflows/test.yml` for pull requests to main and pushes to `opus/**`, `terra/**` and `kimi/**`.
+It uses Ubuntu, Node 22, `npm ci`, `npx playwright install --with-deps chromium`, and the complete mandatory `npm test`.
+Artifacts include `art/review/**`, existing `test-shots/**`, and Playwright output directories, uploaded even after a failure.
+No test or performance threshold is skipped or weakened. `deploy.yml` is unchanged.
+
+Known baseline on verified K1 head 70dec39 (coordinator's independent runs): Windows 17/18 files, with only t04
+below 45 fps (38.9 after 15 s). Linux 16/18 files, with t04 and t23; both also reproduce on main f626af1 with the same
+Chromium 158/SwiftShader (t04: 35.9 fps on K1, 32.1 on main). These are not attributed to the K1 runner or K2 workflow.
+
+Read-only t23 diagnosis against main: `tests/t23-baker.cjs` is identical on main and K1. It samples the baker's arm for
+only 2 seconds of wall time, then reads the recorded hum immediately. The baker answers from `signal.onDone`, after the
+last signal beat ends at 1.15 seconds of game time. Main clamps every frame to `dt <= 0.1`; sufficiently slow SwiftShader
+frames therefore advance game time more slowly than wall time, so the 2-second sample can finish before the answer starts.
+Requested GAMEPLAY fix: wait for game-state conditions (the baker's hum count/answer and raised arm) instead of a fixed
+wall-clock sampling window. Do not merely lengthen the timeout; that would retain the renderer-dependent race. K2 does not
+edit this GAMEPLAY-owned test or any gameplay/performance code.
+
+Local isolated K2 checks on 4 Dec 2026: YAML parse passed; clean `npm ci` installed 19 packages; Chromium installation
+succeeded; `npm test -- t01` passed 1/1. Linux workflow verification is pending at this commit.
