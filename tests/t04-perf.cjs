@@ -4,7 +4,7 @@ const { withGame } = require('./helpers.cjs');
 
 (async () => {
   await withGame(async ({ page, url, errors }) => {
-    await page.goto(url);
+    await page.goto(url + '?test');
     await page.waitForFunction(() => window.__frames > 3);
     await page.keyboard.press('F3');
     await page.evaluate(() => {

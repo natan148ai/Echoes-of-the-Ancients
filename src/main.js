@@ -173,6 +173,7 @@ renderer.setAnimationLoop(() => {
   }
   signal.update(dt, presses, tam);
   replay.update(dt, { tam, wind, keeper, signal, story });
+  updateKimiScreens();
   sayings.update(tam, camera);
   audio.wind(wind.enabled ? wind.intensity : 0);
   spaceHint.update(dt, new THREE.Vector3(keeper.pos.x, 3.3, keeper.pos.y),
@@ -188,3 +189,17 @@ renderer.setAnimationLoop(() => {
   game.frames++;
   window.__frames = game.frames;
 });
+
+// --- [kimi] hooks: start ---
+import { installTitle } from './ui/title.js';
+import { installEndcard } from './ui/endcard.js';
+
+const testMode = new URLSearchParams(location.search).has('test');
+if (!testMode) installTitle();
+const endcard = testMode ? null : installEndcard();
+
+function updateKimiScreens() {
+  // The K3 end card carries its own clean-crossing line; avoid showing both copies.
+  if (endcard && !endcard.visible && endcard.update(game)) replay.card.style.visibility = 'hidden';
+}
+// --- [kimi] hooks: end ---

@@ -13,7 +13,7 @@ const gpuVendor = /\b(?:intel|nvidia|amd|ati|radeon|apple|qualcomm|adreno|arm|ma
     page.on('pageerror', error => errors.push(String(error)));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     await page.route('http://localhost:4173/favicon.ico', route => route.fulfill({ status: 204 }));
-    await page.goto('http://localhost:4173/Echoes-of-the-Ancients/');
+    await page.goto('http://localhost:4173/Echoes-of-the-Ancients/?test');
     await page.waitForFunction(() => window.__frames > 3);
 
     const renderer = await page.evaluate(() => {

@@ -6,7 +6,7 @@ const fs = require('fs');
 fs.mkdirSync(`${__dirname}/../test-shots`, { recursive: true });
 (async () => {
   await withGame(async ({ page, url, errors }) => {
-    await page.goto(url);
+    await page.goto(url + '?test');
     await page.waitForFunction(() => window.__frames > 3);
     for (const [w, h] of SIZES) {
       await page.setViewportSize({ width: w, height: h });

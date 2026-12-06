@@ -11,7 +11,7 @@ const { withGame, check, ROOT } = require('./helpers.cjs');
       const u = new URL(r.url());
       if (!['localhost', '127.0.0.1'].includes(u.hostname) && u.protocol.startsWith('http')) external.push(r.url());
     });
-    await page.goto(url);
+    await page.goto(url + '?test');
     await page.waitForFunction(() => window.__frames > 10, null, { timeout: 15000 });
     const shot = await page.screenshot();
     check('frames rendered', true);
