@@ -10,7 +10,7 @@ const { withGame, check } = require('./helpers.cjs');
     // Count every tone the game schedules.
     await page.evaluate(() => {
       const O = OscillatorNode.prototype.start; window.__tones = [];
-      OscillatorNode.prototype.start = function (t) { window.__tones.push([performance.now(), this.frequency.value]); return O.call(this, t); };
+      OscillatorNode.prototype.start = function (t) { window.__tones.push([__game.frames, this.frequency.value, this.type]); return O.call(this, t); };
     });
     await page.evaluate(() => __game.tam.pos.set(13.0, 1.4));
     await page.keyboard.press('Enter');
@@ -33,7 +33,11 @@ const { withGame, check } = require('./helpers.cjs');
     const crossWall = Date.now();
     check('keeper went inside', true, `in ${tries} signal(s)`);
     check('tune starts the moment he crosses the door', r.e.melodyAt !== null && r.e.melodyAt === r.e.crossedAt, `crossed ${r.e.crossedAt?.toFixed(2)} s, tune ${r.e.melodyAt?.toFixed(2)} s`);
-    const melodyTones = r.tones.slice(-10).map((t) => t[1]);
+    // The tune is scheduled in one go: take the largest batch of lead-voice (triangle) notes started in the same frame.
+    // (t[0] is the frame number.)
+    const batches = {};
+    for (const t of r.tones) if (t[2] === 'triangle') (batches[Math.round(t[0])] ||= []).push(t[1]);
+    const melodyTones = Object.values(batches).sort((a, b) => b.length - a.length)[0] || [];
     check('tune opens with the signal (short-short-long) and goes on', melodyTones.join(',') === '659,659,523,587,659,784,698,659,587,523', melodyTones.join(','));
     check('no console errors', errors.length === 0, errors.join(' | '));
   });

@@ -7,6 +7,8 @@ const { bot, playToRiver } = require('./bot.cjs');
     await page.goto(url + '?test');
     await page.waitForFunction(() => window.__frames > 3);
     const b = bot(page);
+    // MUTED=1: play the whole chapter with the sound switched off (4.2: the game must read without sound).
+    if (process.env.MUTED) { await page.keyboard.press('KeyM'); console.log('  (sound muted with M)'); }
     const g = (fn, arg) => page.evaluate(fn, arg);
     const t0 = Date.now();
     const log = (m) => g(() => [__game.time, __game.wind.hits]).then(([t, h]) => console.log(`  ${t.toFixed(0).padStart(4)} s  ${m}  (knock-backs so far: ${h})`));
@@ -44,6 +46,7 @@ const { bot, playToRiver } = require('./bot.cjs');
     check('full run completes: lantern → crate → cart → pavilion → bridge → lamp → lever → keeper in', ok && end.inside && end.melody !== null, ok ? '' : err);
     check('run is under 12 minutes', end.time < 720, `${(end.time / 60).toFixed(1)} min game time (${((Date.now() - t0) / 60000).toFixed(1)} min wall clock), knock-backs ${end.hits}`);
     check('Tam never left walkable ground', end.off === 0);
+    if (process.env.MUTED) check('sound stayed off for the whole run', await g(() => __game.audio.muted && __game.audio.ctx.state !== 'closed'));
     check('no crashes or console errors', errors.length === 0, errors.join(' | '));
   });
 })();
