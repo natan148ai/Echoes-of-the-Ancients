@@ -56,8 +56,10 @@ const { withGame, check } = require('./helpers.cjs');
     // Player 2 walks into the lee, waits out this gust, then continues east in the lull.
     await start();
     await hold('ArrowRight', () => waitFor('walk east to the crate', s => s.x >= -26.2, 4));
-    const behind = await hold('ArrowDown', () => waitFor('step south into the lee', s => s.z >= 20.4, 0.6));
-    assert.ok(Math.abs(behind.x + 26) < 0.55 && behind.z <= 21.5 && behind.sheltered &&
+    await hold('ArrowDown', () => waitFor('step south into the lee', s => s.z >= 20.4, 0.6));
+    // Compare against where Tam stopped after keyup, before the gust arrives.
+    const behind = await state();
+    assert.ok(behind.legal && Math.abs(behind.x + 26) < 0.55 && behind.z <= 21.5 && behind.sheltered &&
       behind.phase === 'warn' && behind.hits === 0, `Tam should reach the lee before the gust: ${describe(behind)}`);
     await waitFor('gust reaches the lane', s => s.phase === 'gust', 1.5);
     const safe = await waitFor('gust clears', s => s.phase === 'lull', 1.5);
