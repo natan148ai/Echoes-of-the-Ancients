@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { BRIDGE } from './layout.js';
-import { GREY, mat } from './world.js';
+import { mat } from './world.js';
+import { C } from './look.js';
 
 // Plank bridge. `sway` (0..1) drives a rolling wobble; holding the lever brings it to 0.
 export function createBridge(scene) {
   const group = new THREE.Group();
   const planks = [];
   const geo = new THREE.BoxGeometry(0.52, 0.14, BRIDGE.halfWidth * 2);
-  const colors = [GREY.light, GREY.mid];
+  const colors = [C.plankA, C.plankB];
   const n = Math.round((BRIDGE.x1 - BRIDGE.x0) / 0.6);
   for (let i = 0; i < n; i++) {
     const p = new THREE.Mesh(geo, mat(colors[i % 2]));
@@ -17,7 +18,7 @@ export function createBridge(scene) {
   }
   // Rope rails
   for (const z of [-BRIDGE.halfWidth - 0.1, BRIDGE.halfWidth + 0.1]) {
-    const r = new THREE.Mesh(new THREE.BoxGeometry(BRIDGE.x1 - BRIDGE.x0, 0.06, 0.06), mat(GREY.deep));
+    const r = new THREE.Mesh(new THREE.BoxGeometry(BRIDGE.x1 - BRIDGE.x0, 0.06, 0.06), mat(C.rope));
     r.position.set(0, BRIDGE.deckY + 0.9, z);
     group.add(r);
   }

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BRIDGE, NICHES, EXPOSED } from './layout.js';
 import { mat } from './world.js';
+import { C } from './look.js';
 
 // Fixed gust pattern: lull → warning (1.25 s) → gust (1.25 s), repeating. Wind blows from the north (toward +z).
 export const PATTERN = { lull: 6.0, warn: 1.25, gust: 1.25 };
@@ -26,12 +27,12 @@ export function createWind(scene) {
   const ribbons = [];
   const posts = [[BRIDGE.x0, -BRIDGE.halfWidth - 0.1], [BRIDGE.x1, -BRIDGE.halfWidth - 0.1], ...NICHES.map((n) => [n.x + n.halfLen + 0.1, -BRIDGE.halfWidth - 0.2]), [-29, 18.6], [-18.6, 12]];
   for (const [x, z] of posts) {
-    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.4, 0.08), mat(0x3f4a57));
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.4, 0.08), mat(C.post));
     pole.position.set(x, 2.6, z);
     scene.add(pole);
     const pivot = new THREE.Group();
     pivot.position.set(x, 3.2, z);
-    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 1.1), mat(0xc9ced4));
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 1.1), mat(C.ribbon));
     rib.position.z = 0.55;
     pivot.add(rib);
     scene.add(pivot);
@@ -39,7 +40,7 @@ export function createWind(scene) {
   }
   // Cue 2: leaves streaming toward the camera over the whole map.
   const N = 120;
-  const leaves = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.03, 0.1), mat(0xc9ced4), N);
+  const leaves = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.03, 0.1), mat(C.leaf), N);
   const seeds = Array.from({ length: N }, () => ({ x: -38 + Math.random() * 58, y: 1.4 + Math.random() * 2.5, z: -6 + Math.random() * 32, s: 0.7 + Math.random() * 0.6 }));
   scene.add(leaves);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { mat, box, GREY } from './world.js';
+import { mat, box } from './world.js';
+import { C } from './look.js';
 import { WEST_LEVER, RAIL_NICHE } from './layout.js';
 
 // The keeper only ever moves along this fixed rail. Stations: pavilion, middle niche, house door.
@@ -12,7 +13,7 @@ const SEG = RAIL.slice(1).map((p, i) => p.distanceTo(RAIL[i]));
 const ARC = SEG.reduce((a, l) => (a.push(a[a.length - 1] + l), a), [0]);
 export const STATIONS = { pavilion: 0, niche: ARC[3], door: ARC[ARC.length - 1] };
 const SHELTERS = [STATIONS.pavilion, STATIONS.niche, STATIONS.door];
-const SPEED = 3.6;
+const SPEED = 4.4;   // fast enough to reach the door inside one lull, with the signal and his half-second set-off
 
 function pointAt(s) {
   for (let i = 0; i < SEG.length; i++) {
@@ -22,33 +23,33 @@ function pointAt(s) {
 
 export function createKeeper(scene) {
   const mesh = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.5, 0.5), mat(GREY.dark));
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.5, 0.5), mat(C.keeper));
   body.position.y = 0.75;
   mesh.add(body);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), mat(GREY.mid));
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), mat(C.skin));
   head.position.y = 1.75;
   mesh.add(head);
-  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.1), mat(GREY.night));
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.1), mat(C.dark));
   nose.position.set(0.24, 1.75, 0);
   mesh.add(nose);
   const shoulder = new THREE.Group();          // arm used for the raised-hand answer
   shoulder.position.set(0, 1.35, 0.33);
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.8, 0.16), mat(GREY.mid));
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.8, 0.16), mat(C.keeper));
   arm.position.y = -0.4;
   shoulder.add(arm);
   mesh.add(shoulder);
   scene.add(mesh);
 
   // His lever by the pavilion, and the other arm that holds it (drawn shoulder → grip in world space).
-  scene.add(box(0.4, 0.6, 0.4, GREY.deep, WEST_LEVER.x, 1.3, WEST_LEVER.z));
+  scene.add(box(0.4, 0.6, 0.4, C.leverBase, WEST_LEVER.x, 1.3, WEST_LEVER.z));
   const leverPivot = new THREE.Group();
   leverPivot.position.set(WEST_LEVER.x, 1.6, WEST_LEVER.z);
-  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), mat(GREY.light));
+  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), mat(C.leverHandle));
   handle.position.y = 0.55;
   leverPivot.add(handle);
   scene.add(leverPivot);
   const otherArm = new THREE.Group();
-  const otherArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 1), mat(GREY.mid));
+  const otherArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 1), mat(C.keeper));
   otherArmMesh.position.z = 0.5;
   otherArm.add(otherArmMesh);
   scene.add(otherArm);
@@ -76,7 +77,8 @@ export function createKeeper(scene) {
     release() { if (keeper.state === 'holding') keeper.state = 'waiting'; },
     // Head for the door (from wherever he waits on the rail).
     go() {
-      if (keeper.state === 'waiting' || keeper.state === 'stopped') { keeper.state = 'walking'; keeper.target = STATIONS.door; }
+      // Anticipation: he turns to the door and leans forward for half a second before he walks.
+      if (keeper.state === 'waiting' || keeper.state === 'stopped') { keeper.resume = keeper.state; keeper.state = 'readying'; keeper.readyT = 0; }
     },
     // Gust coming (or bridge let go): duck into the nearest shelter point and stop.
     takeCover() {
@@ -85,6 +87,12 @@ export function createKeeper(scene) {
       keeper.target = best; keeper.state = 'walking'; keeper.coverPending = true;
     },
     update(dt, wind, bridge, tam) {
+      if (keeper.state === 'readying') {
+        keeper.readyT += dt;
+        mesh.rotation.z = -0.25 * Math.min(1, keeper.readyT / 0.25);
+        if (wind.phase !== 'lull' || !bridge.held) { keeper.state = keeper.resume; mesh.rotation.z = 0; }
+        else if (keeper.readyT >= 0.5) { keeper.state = 'walking'; keeper.target = STATIONS.door; mesh.rotation.z = 0; }
+      }
       if (keeper.state === 'walking') {
         const danger = wind.phase !== 'lull' || !bridge.held;
         if (danger && !keeper.coverPending && keeper.target === STATIONS.door) keeper.takeCover();
