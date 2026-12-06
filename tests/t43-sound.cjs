@@ -28,7 +28,10 @@ const path = require('path');
     const lull = lulls[Math.floor(lulls.length / 2)];   // median: right after a gust the sound is still fading out
     const gust = Math.max(...samples.filter((s) => s[0] === 'gust').map((s) => s[1]));
     check(`wind sound rises with the gust (lull median ${lull.toFixed(3)}, gust peak ${gust.toFixed(3)})`, gust > lull * 3);
-    await page.keyboard.press('Space'); await page.waitForTimeout(1200);
+    const signalCount = await page.evaluate(() => { __osc.length = 0; return __game.signal.count; });
+    await page.keyboard.press('Space');
+    await page.waitForFunction(count => __game.signal.count === count + 1 && !__game.signal.busy,
+      signalCount, { timeout: 10000, polling: 'raf' });
     const taps = await page.evaluate(() => __osc.length);
     check(`signal plays three taps (${taps})`, taps === 3);
     await page.evaluate(() => { __osc.length = 0; __game.audio.melody(); });
