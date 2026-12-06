@@ -173,6 +173,74 @@ All use what already exists: walking, shelters, gusts, Enter, the signal.
    fixed at three points by CLAUDE.md, so this one needs your OK). +0.5 min.
 Simplest set to reach ~6 min: 1 + 2 + 5. With 3 and 4 as well: ~7–8 min.
 
+## 4.1 Look (test: t42-color; screenshots: tests/views.cjs)
+- Every world object has a toon material with two colours: a grey "sad" one and a warm "fixed" one (list in src/look.js,
+  mapped from art/REFERENCE.md onto the CLAUDE.md palettes). Three-step flat toon shading, bevelled boxes, roof caps.
+- Colour returns over 3 s, starting the moment the keeper crosses the house door. Sky and fog warm up with it.
+- Blob shadows under Tam, the keeper, the baker and the cart. Fog only touches the far (top) edge of the view.
+- Assumptions: village block tops alternate warm roofs and green garden tops (one in three is a roof), so the
+  fixed village isn't one colour. Light things (lit window, lantern flame, signal rings, guide beam) stay warm in both states.
+
+## 4.2 Sound (test: t43-sound, and the full run played muted: MUTED=1 node tests/t33-full.cjs)
+- Everything is generated with Web Audio, no sound files: wind (filtered noise whose loudness and pitch follow the gust),
+  the signal taps, the baker's hum, and the closing tune in three layers (tune, low roots, a soft harmony on the second phrase).
+- Assumption: M toggles mute (the brief names no key). A small corner label shows "M · sound on/off".
+- Sound starts on the first key press (browsers allow audio only after a gesture).
+- Every sound has a visual twin (gust cues, light rings, raised hands), so the game reads the same muted.
+
+## 4.3 Anticipation (test: t44-anticipation)
+- Tam leans in and dips for 0.5 s before every Enter action takes effect (take, place, hang, grab, let go).
+- Signal: Tam raises the lantern 0.5 s before the first beat. The keeper's hand goes up 0.5 s before his own taps.
+- The keeper leans toward the door for 0.5 s before he walks. The baker braces against the cart before each push
+  (0.8 s the first time, 0.5 s after every gust).
+- Assumption: to keep "signal at the start of a lull → keeper reaches the door before the next gust" true with the added
+  1 s of gestures, the keeper walks a little faster (4.4 m/s instead of 3.6).
+
+## 4.4 Replay hints (test: t45-replay, two full keyboard runs)
+- Opening: before the lantern is taken, the keeper taps the signal every 8.5 s, quietly, and his light rings show far
+  across the river (the opening camera sees the whole map).
+- Two hidden details answer a signal given within 6 m: a small bird on a lane roof flies off; a dark lane window lights up.
+- The baker joins the closing tune (his hum, twice) only if Tam signalled him during the chapter.
+  Assumption: "if helped" = if Tam signalled him, since freeing the cart is needed to pass and so always happens.
+- If Tam was never blown back on the bridge, a small "clean crossing" card shows 3 s into the tune, for 6 s.
+
+## 4.5 Sayings (test: t46-sayings)
+- Three short sayings carved into bridge stones: "Look twice, then help." (west niche floor), "Hold steady for someone."
+  (east niche floor), "A light is for sharing." (a flat stone at the east end of the bridge). Universal wording, no sources.
+- They are carved flat so the high camera sees them; the letters warm up with the rest of the world.
+- Assumption: from the bridge camera the carving is too small to read (a niche is ~110 px wide at 1080p), so while Tam
+  stands on a stone its words also show larger just above it. Tam waits in the niches anyway, so they get read.
+
+## [opus]
+### PR #5 timing fixes (4 Dec 2026)
+- Gameplay bug: an anticipation (Tam's reach, the signal raise, the keeper's taps, the baker's brace) counted the frame it
+  started in, whose time had passed before the key was read. So it lasted 0.5 s minus one frame: about 0.40 s at 10 fps.
+  Now it counts from the next frame and always lasts at least 0.5 s of game time (src/tam.js, src/signal.js, src/baker.js).
+- Test timing: windows that were measured on the wall clock (some set before 4.3 added 0.5 s) now wait on game time or on
+  game state (tests/bot.cjs `waitGame`, `settle`; t13, t15, t21, t23, t40, t44, t45). Game time runs behind the wall clock
+  when frames take over 0.1 s, so the old fixed waits missed the baker's hand and hum, the keeper's hand, the plank step
+  and the first far tap on slow machines.
+- t44 now also checks each gesture from the frame it actually starts, which is what caught the bug above.
+- t43-sound listed dist/ with the Unix `find` command, which on Windows runs FIND.EXE instead. It now walks dist/ with Node's
+  fs.readdirSync (recursive, any OS). Same assertion (no .mp3/.ogg/.wav/.m4a/.aac/.flac, any case), plus a check that the
+  listing really found dist/index.html, so an empty list can't pass by accident.
+### Stage 4 geometry optimisation (src/world.js `box()`, per the owner's PR #5 comment of 4 Dec)
+- Small rounded boxes: bevel with 1 segment instead of 2. Boxes with width and depth both >= 2 m (ground, river, village
+  blocks and roofs, house, pavilion): plain BoxGeometry, no bevel.
+- Visible change: the large blocks have straight instead of rounded edges. Small things (crate, cart, figures, niches, posts)
+  look the same. Under 0.7% of pixels changed in every `tests/views.cjs` view. Needs the LOOK lane's visual approval.
+- Measured in the cloud container. Renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver),
+  i.e. software rendering. Viewport 1920x1080, opening view, scale locked:
+  | Case | Canvas | Triangles | Draw calls | fps (runs) |
+  |---|---|---|---|---|
+  | before, stress=10 | 672x378 | 18,336 | 142 | 51.4 / 56.6 / 52.6 |
+  | after, stress=10 | 672x378 | 4,800 | 142 | 57.3 / 59.3 / 57.1 |
+  | before, no stress | 1920x1080 | 18,174–18,334 | 139–141 | 14.6 / 15.1 |
+  | after, no stress | 1920x1080 | 4,798 | 141 | 18.8 / 18.3 |
+- t04-perf after the change, 3 runs: PASS each (with stress, auto resolution 35–39%, then 56.8–59.5 fps).
+- Full resolution at 1080p stays far below 45 fps on SwiftShader. The 45 fps acceptance threshold is unchanged.
+  No hardware GPU result: this container has none.
+
 ## [kimi]
 K1 runs the test suite through Node and pins Playwright 1.65.2. The Windows build/browser smoke test passed on the isolated K1 branch. Earlier checks on a local Stage 4 preview passed 21/23, including the three t3 scenarios. The Windows sound check subsequently passed when tested with the sound fix from PR #5. Performance tracking is in status/kimi.md.
 
@@ -194,4 +262,14 @@ wall-clock sampling window. Do not merely lengthen the timeout; that would retai
 edit this GAMEPLAY-owned test or any gameplay/performance code.
 
 Local isolated K2 checks on 4 Dec 2026: YAML parse passed; clean `npm ci` installed 19 packages; Chromium installation
-succeeded; `npm test -- t01` passed 1/1. Linux workflow verification is pending at this commit.
+succeeded; `npm test -- t01` passed 1/1.
+
+K2 Actions run 47343263134 on commit 36d1485 completed on 4 Dec 2026: the mandatory suite passed 15/18 files and returned
+non-zero for t04, t22 and t23. The `browser-test-artifacts` upload succeeded. The t22 waitForFunction timeout was separately
+reproduced on both main and K2 under comparable software-rendered stress; it is a renderer-sensitive timing race, not a K2
+workflow change. No check was disabled or retried.
+
+On 6 Dec 2026 K2 merged verified remote K1 head e4646f3, which includes Stage 4. Coordinator results on K1: cloud 23/23;
+Windows 22/23 with an intermittent t22 shelter timing assertion under separate investigation. The merged K2 checkout passed
+its local Windows `npm test` 23/23, including t04, t22 and t23. Both the Opus and Kimi NOTES sections are preserved. The PR
+diff against K1 remains limited to the workflow and Kimi notes/status; a new Linux workflow run is pending.

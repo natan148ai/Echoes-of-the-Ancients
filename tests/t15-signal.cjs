@@ -1,5 +1,6 @@
 // 1.5: Space plays short-short-long with rings of light; keeper raises a hand. Visible without sound. Fast double press fires once.
 const { withGame, check } = require('./helpers.cjs');
+const { waitGame, settle } = require('./bot.cjs');
 
 (async () => {
   await withGame(async ({ page, url, errors }) => {
@@ -10,8 +11,8 @@ const { withGame, check } = require('./helpers.cjs');
 
     const watch = page.evaluate(async () => {
       const g = __game, raf = () => new Promise((r) => requestAnimationFrame(r));
-      const spawns = []; let seen = 0, maxArm = 0; const t0 = performance.now();
-      while (performance.now() - t0 < 3500) {
+      const spawns = []; let seen = 0, maxArm = 0; const t0 = __game.time;
+      while (__game.time - t0 < 3.5) {   // game time: robust to slow frames
         await raf();
         if (g.signal.rings.length > 0 && g.signal.fired > seen) { seen = g.signal.fired; spawns.push([performance.now(), g.signal.rings[g.signal.rings.length - 1].userData.life]); }
         maxArm = Math.max(maxArm, -g.keeper.shoulder.rotation.x);
@@ -35,7 +36,7 @@ const { withGame, check } = require('./helpers.cjs');
 
     // After the lock, a new press works again.
     await page.keyboard.press('Space');
-    await page.waitForTimeout(100);
+    await waitGame(page, 0.2);
     const n = await page.evaluate(() => __game.signal.count);
     check('next press after the signal works', n === 2, `signals ${n}`);
   });

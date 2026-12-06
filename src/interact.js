@@ -13,7 +13,7 @@ export function createInteract(camera) {
     add(item) { items.push({ reach: 1.5, ...item }); return item; },
     update(presses, tam) {
       let best = null, bestD = Infinity;
-      if (!tam.frozen) {
+      if (!tam.frozen && !tam.gesture) {
         for (const it of items) {
           if (!it.available()) continue;
           const p = it.pos();
@@ -28,7 +28,8 @@ export function createInteract(camera) {
         el.style.left = ((v.x + 1) / 2) * window.innerWidth + 'px';
         el.style.top = ((1 - v.y) / 2) * window.innerHeight + 'px';
         el.style.display = 'block';
-        if (presses.includes('Enter')) { best.act(); return true; }
+        // Reach toward it first (anticipation), then the action happens.
+        if (presses.includes('Enter')) { tam.startGesture('reach', () => best.act(), best.pos()); el.style.display = 'none'; return true; }
       } else el.style.display = 'none';
       return false;
     },
