@@ -240,3 +240,6 @@ Simplest set to reach ~6 min: 1 + 2 + 5. With 3 and 4 as well: ~7–8 min.
 - t04-perf after the change, 3 runs: PASS each (with stress, auto resolution 35–39%, then 56.8–59.5 fps).
 - Full resolution at 1080p stays far below 45 fps on SwiftShader. The 45 fps acceptance threshold is unchanged.
   No hardware GPU result: this container has none.
+
+## [kimi]
+K1 runs the test suite through Node and pins Playwright 1.65.2. The Windows build/browser smoke test passed on the isolated K1 branch. Earlier checks on a local Stage 4 preview passed 21/23, including the three t3 scenarios. The Windows sound check subsequently passed when tested with the sound fix from PR #5. Performance tracking is in status/kimi.md.
